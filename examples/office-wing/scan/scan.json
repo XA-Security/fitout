@@ -1,0 +1,82 @@
+{
+  "source": "scan.glb",
+  "source_format": "glb",
+  "scan_kind": "mesh",
+  "px_per_m": 100.0,
+  "units": "metres",
+  "input_units": {
+    "unit": "m",
+    "how": "assumed metres (every scanner app we know exports metres)"
+  },
+  "up_axis": {
+    "source": "Y",
+    "detected_by": "glTF is Y-up by spec",
+    "ambiguous": false
+  },
+  "floor_y": -1.2766,
+  "ceiling_y": 1.2567,
+  "ceiling_height_m": 2.533,
+  "yaw_deg": 0.7644,
+  "aligned": true,
+  "slice_m": [
+    0.9,
+    1.5
+  ],
+  "cut_m": 1.9,
+  "bbox_m": {
+    "x_min": 0.4,
+    "x_max": 12.436,
+    "y_min": 0.4,
+    "y_max": 7.834,
+    "width": 12.036,
+    "height": 7.434,
+    "note": "plan metres; padded by pad_m on every side inside the image"
+  },
+  "pad_m": 0.4,
+  "image": {
+    "width_px": 1284,
+    "plan_height_px": 824,
+    "file_height_px": 894,
+    "note": "bottom 70 px is a footer strip outside the plan; rows >= plan_height_px are not plan"
+  },
+  "pixel_to_plan": {
+    "formula": "x_m = col / px_per_m ; y_m = row / px_per_m  (col,row = continuous pixel coords, integer = pixel top-left corner; add 0.5 to col,row for a pixel centre)",
+    "affine_2x3": [
+      [
+        0.01,
+        0,
+        0
+      ],
+      [
+        0,
+        0.01,
+        0
+      ]
+    ]
+  },
+  "plan_to_pixel": {
+    "formula": "col = x_m * px_per_m ; row = y_m * px_per_m"
+  },
+  "scan_to_plan": {
+    "formula": "[x_m, y_m] = Rot * [X, Z] - origin ; X,Z = horizontal scan coords in metres after normalising to Y-up",
+    "Rot_2x2": [
+      [
+        0.9999110052939528,
+        0.013340970430846434
+      ],
+      [
+        -0.013340970430846434,
+        0.9999110052939528
+      ]
+    ],
+    "origin_m": [
+      -15.418120508635866,
+      -1.9935942347545121
+    ],
+    "note": "plan x = rotated scan X, plan y = rotated scan Z (looking down, not mirrored)"
+  },
+  "counts": {
+    "vertices": 57928,
+    "triangles": 99393
+  }
+}

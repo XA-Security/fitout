@@ -1,0 +1,12 @@
+node_modules/
+# viewer/dist/viewer.min.js is committed so the walkthrough needs no npm install
+.DS_Store
+**/out/.plan-throwaway.html
+__pycache__/
+
+# rendered by `npm run example -- --stills`
+examples/*/stills/
+
+# reel renders: the GIF is committed as the README hero, the MP4s are not
+media/*.mp4
+media/reel/out/

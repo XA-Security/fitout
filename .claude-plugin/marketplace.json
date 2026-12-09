@@ -1,0 +1,16 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "fitout",
+  "description": "Phone scan to measured floor plan, test-fits and a 3D walkthrough, driven by Claude.",
+  "owner": {
+    "name": "XA Security"
+  },
+  "plugins": [
+    {
+      "name": "fitout",
+      "description": "Measured floor plans, test-fits, 3D walkthroughs and will-it-fit checks from a phone scan.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

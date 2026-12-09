@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1c1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>{{TITLE}}</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f4f4f2; overflow: hidden; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1c1c1c; }
+  #app { position: fixed; inset: 0; }
+  #app canvas { display: block; }
+  .labels { position: absolute; inset: 0; pointer-events: none; }
+  .lab { background: rgba(255,255,255,0.85); padding: 3px 7px 4px; border-radius: 3px; text-align: center; line-height: 1.15; box-shadow: 0 1px 3px rgba(0,0,0,0.12); white-space: nowrap; }
+  .lab b { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .lab span { display: block; font-size: 10px; color: #555; }
+  header { position: fixed; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; background: rgba(244,244,242,0.92); border-bottom: 1px solid #ddd; z-index: 5; }
+  h1 { font-size: 13px; font-weight: 700; margin: 0 6px 0 0; white-space: nowrap; }
+  .grp { display: flex; flex-wrap: wrap; gap: 4px; }
+  button { font: inherit; font-size: 12px; padding: 5px 9px; border: 1px solid #c9c9c5; background: #fff; border-radius: 4px; cursor: pointer; color: #1c1c1c; }
+  button:hover { border-color: #888; }
+  button[aria-pressed="true"] { background: #1c1c1c; color: #fff; border-color: #1c1c1c; }
+  button:focus-visible { outline: 2px solid #1c1c1c; outline-offset: 2px; }
+  .sep { width: 1px; height: 22px; background: #d4d4d0; }
+  #note { position: fixed; left: 12px; bottom: 12px; max-width: 460px; font-size: 11px; line-height: 1.4; color: #444; background: rgba(255,255,255,0.88); padding: 8px 10px; border-radius: 4px; z-index: 5; }
+  #note b { color: #1c1c1c; }
+  #help { position: fixed; right: 12px; bottom: 12px; font-size: 11px; color: #555; background: rgba(255,255,255,0.88); padding: 6px 9px; border-radius: 4px; z-index: 5; }
+  #cap { display: none; position: fixed; left: 22px; top: 20px; background: rgba(28,28,28,0.86); color: #fff; padding: 8px 13px 9px; border-radius: 4px; font-size: 13px; z-index: 6; }
+  #cap span { display: block; font-size: 10.5px; color: #cfcfcf; margin-top: 2px; letter-spacing: 0.03em; }
+  .m-only { display: none; }
+  .touch { display: none; }
+  @media (pointer: coarse) { .mouse { display: none; } .touch { display: inline; } }
+  /* phone: one scrolling toolbar row, notes behind a button, smaller labels */
+  @media (max-height: 520px), (max-width: 700px) {
+    header { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 6px; padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); }
+    header::-webkit-scrollbar { display: none; }
+    h1 { font-size: 12px; margin: 0 2px 0 0; }
+    .grp { flex-wrap: nowrap; gap: 4px; }
+    button { flex: none; white-space: nowrap; font-size: 12.5px; padding: 7px 10px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .m-only { display: inline-block; }
+    .sep { flex: none; }
+    #note { display: none; left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); max-width: none; max-height: 55vh; overflow-y: auto; font-size: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.18); }
+    body.note-open #note { display: block; }
+    #help { right: max(10px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); font-size: 10.5px; padding: 4px 8px; }
+    body.note-open #help { display: none; }
+    .lab { padding: 2px 5px 3px; }
+    .lab b { font-size: 8.5px; letter-spacing: 0.04em; }
+    .lab span { font-size: 8px; }
+  }
+  /* portrait phone: ask for landscape */
+  #rotate { display: none; position: fixed; inset: 0; z-index: 50; background: #1c1c1c; color: #fff; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; }
+  #rotate img { height: 34px; width: auto; position: absolute; top: max(28px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); }
+  #rotate svg { width: 84px; height: 84px; animation: tip 2.4s ease-in-out infinite; }
+  #rotate b { font-size: 26px; letter-spacing: 0.01em; }
+  #rotate span { font-size: 14px; color: #c9c9c5; max-width: 260px; line-height: 1.45; }
+  @keyframes tip { 0%, 25% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+  @media (prefers-reduced-motion: reduce) { #rotate svg { animation: none; transform: rotate(-90deg); } }
+  @media (orientation: portrait) and (max-width: 600px) { #rotate { display: flex; } }
+  body.shot #rotate { display: none !important; }
+  body.shot header, body.shot #note, body.shot #help { display: none; }
+  body.shot #cap { display: block; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<header>
+  <h1>{{TITLE}}</h1>
+  <div class="grp" id="views" role="group" aria-label="Views"></div>
+  <div class="sep"></div>
+  <div class="grp" role="group" aria-label="Show">
+    <button data-t="labels" aria-pressed="true">Labels</button>
+    <button data-t="work" aria-pressed="false">Building work</button>
+    <button data-t="ceil" aria-pressed="false">Ceiling</button>
+    <button data-t="col" aria-pressed="false">Use colours</button>
+  </div>
+  <button id="noteBtn" class="m-only" aria-expanded="false" aria-controls="note">Notes</button>
+</header>
+<div id="note">{{NOTE}}</div>
+<div id="help"><span class="mouse">Drag to orbit · right-drag to pan · scroll to zoom</span><span class="touch">One finger to orbit · two to pan and zoom</span></div>
+<div id="cap"><b></b><span>{{CAPTION}}</span></div>
+<div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotT">
+  {{MARK}}
+  <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="{{ACCENT}}" stroke-width="3" stroke-linejoin="round"><rect x="20" y="6" width="24" height="52" rx="4"/><line x1="28" y1="51" x2="36" y2="51" stroke-linecap="round"/></svg>
+  <b id="rotT">Go landscape</b>
+  <span>Turn your phone sideways for the 3D walkthrough.</span>
+</div>
+<script>window.SCENE = /*SCENE*/;</script>
+<script>/*BUNDLE*/</script>
+<script>
+(function () {
+  var b = document.getElementById('noteBtn');
+  b.addEventListener('click', function () {
+    var open = document.body.classList.toggle('note-open');
+    b.setAttribute('aria-expanded', String(open));
+    b.setAttribute('aria-pressed', String(open));
+  });
+})();
+</script>
+</body>
+</html>

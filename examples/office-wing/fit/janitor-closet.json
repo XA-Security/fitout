@@ -1,0 +1,42 @@
+{
+  "title": "Will it fit? Stacked washer/dryer and shower",
+  "captions": [
+    "Stack in a slice taken off the janitor closet (orange = new partition), shower along the back wall of the next room.",
+    "The new doorway must be 32\" or wider: a full-size 27\" machine will not go through a 24\" door."
+  ],
+  "accuracy": "±0.1 m - scaled from a building drawing; tape-measure before buying anything",
+  "scale_px_per_m": 200,
+  "items": [
+    {"type": "room", "rect": [0, 0, 2.8, 1.7], "label": "JANITOR CLOSET", "sublabel": "(kept, smaller)", "label_at": [1.975, 0.62], "text_colour": "#555555"},
+    {"type": "room", "rect": [0, 1.9, 3.0, 3.45]},
+    {"type": "hatch", "rect": [1.65, 2.8, 3.0, 3.45], "label": "existing box with fixture", "sublabel": "(left in place)", "size": 12},
+
+    {"type": "wall", "style": "exterior", "pts": [[-0.06, -0.12], [-0.06, 3.57]], "thickness": 0.12, "label": "exterior wall", "label_at": [-0.06, 3.78]},
+    {"type": "wall", "style": "existing", "pts": [[0, 0], [2.8, 0], [2.8, 0.82]], "thickness": 0.03},
+    {"type": "wall", "style": "new", "pts": [[1.1, 0], [1.1, 1.7]], "thickness": 0.10},
+    {"type": "wall", "style": "shared", "pts": [[0, 1.8], [0.04, 1.8]], "thickness": 0.20},
+    {"type": "wall", "style": "shared", "pts": [[0.85, 1.8], [3.0, 1.8]], "thickness": 0.20},
+    {"type": "wall", "style": "existing", "pts": [[0, 3.45], [1.45, 3.45], [1.45, 2.8], [3.0, 2.8]], "thickness": 0.03},
+    {"type": "wall", "style": "shared", "pts": [[1.55, 2.8], [1.55, 3.45]], "thickness": 0.20},
+    {"type": "wall", "style": "existing", "pts": [[3.0, 2.75], [3.0, 2.8]], "thickness": 0.03},
+
+    {"type": "fixture", "rect": [0.33, 0.05, 1.02, 0.86], "colour": "#FFEE00", "label": "FULL-SIZE", "sublabel": ["27\" STACK", "faces the door"]},
+    {"type": "clearance", "rect": [0.33, 0.86, 1.02, 1.7], "label": "≈0.84 m", "sublabel": "to load", "label_at": [0.60, 1.5]},
+    {"type": "fixture", "rect": [0, 2.69, 1.45, 3.45], "colour": "#d6ecf7", "label": "SHOWER", "sublabel": "≈1.45 × 0.76 m (30\") custom base", "size": 15},
+    {"type": "glass", "pts": [[0.06, 2.69], [0.9, 2.69]], "label": "entry", "label_at": [1.17, 2.58]},
+
+    {"type": "door", "style": "existing", "hinge": [2.8, 1.7], "leaf": 0.88, "closed_dir": "N", "open_dir": "W", "label": "door", "label_at": [3.0, 1.2]},
+    {"type": "door", "style": "new", "hinge": [0.04, 1.7], "leaf": 0.81, "closed_dir": "E", "open_dir": "N", "label": "new 32\" door", "label_at": [0.47, 2.04]},
+    {"type": "door", "style": "existing", "hinge": [3.0, 1.9], "leaf": 0.85, "closed_dir": "S", "open_dir": "W", "label": "door", "label_at": [2.78, 2.04]},
+
+    {"type": "text", "label": "LAUNDRY NICHE", "label_at": [0.525, -0.30], "colour": "#2b8a3e", "size": 14},
+    {"type": "text", "label": "≈0.8 m walkway", "label_at": [1.45, 2.33], "colour": "#2b8a3e"},
+
+    {"type": "dim", "a": [0, 0], "b": [2.8, 0], "text": "whole janitor closet ≈ 2.8 m", "offset": -0.50},
+    {"type": "dim", "a": [0, 0], "b": [1.05, 0], "text": "≈ 1.0–1.1 m", "offset": -0.14},
+    {"type": "dim", "a": [1.15, 0], "b": [2.8, 0], "text": "≈ 1.6 m", "offset": -0.14},
+    {"type": "dim", "a": [0, 0], "b": [0, 1.7], "text": "≈ 1.7 m", "offset": -0.20},
+    {"type": "dim", "a": [0, 1.9], "b": [0, 3.45], "text": "≈ 1.55 m", "offset": -0.20},
+    {"type": "dim", "a": [0, 3.45], "b": [1.45, 3.45], "text": "≈ 1.4–1.5 m (60\" base is a coin flip)", "offset": 0.15}
+  ]
+}

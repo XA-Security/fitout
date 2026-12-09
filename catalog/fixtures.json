@@ -1,0 +1,16 @@
+{
+  "_note": "Typical sizes for fit checks, in metres. Every entry is typical - check the spec sheet for the exact model before you rely on it. Clearances are rules of thumb, not building code.",
+  "fixtures": [
+    {"id": "wd-stack-27", "name": "Full-size stacked washer/dryer, 27 in", "w": 0.69, "d": 0.81, "h": 1.95, "rear_gap": 0.05, "front_clear": 0.7, "door_min": 0.81, "notes": "Needs a 32 in (0.81 m) door to get in. A 24 in door will not pass it."},
+    {"id": "wd-stack-24", "name": "Compact stacked washer/dryer, 24 in", "w": 0.61, "d": 0.64, "h": 1.7, "rear_gap": 0.05, "front_clear": 0.7, "notes": "Often ventless."},
+    {"id": "shower-60x30", "name": "Shower base 60 x 30 in", "w": 1.524, "d": 0.762},
+    {"id": "shower-36x36", "name": "Shower base 36 x 36 in", "w": 0.914, "d": 0.914},
+    {"id": "shower-60x27", "name": "Shower base 60 x 27 in (custom or tub-replacement)", "w": 1.524, "d": 0.686},
+    {"id": "desk-office", "name": "Office desk", "w": 1.5, "d": 0.75, "h": 0.74, "front_clear": 1.0, "notes": "Front clearance is the chair zone."},
+    {"id": "desk-window", "name": "Window desk (bench row)", "w": 1.4, "d": 0.7, "h": 0.74, "front_clear": 1.0},
+    {"id": "seat-boardroom", "name": "Boardroom seat, table edge per person", "w": 0.7, "notes": "0.6 is tight, 0.75 or more is comfortable. Allow about 1.0 m from the table edge to the wall behind a seated row."},
+    {"id": "table-huddle-8", "name": "Huddle table for 8", "w": 2.4, "d": 1.0, "h": 0.74},
+    {"id": "door-standard", "name": "Interior door leaf", "w": 0.86, "notes": "34 in is common in offices; 32 in (0.81 m) is the practical minimum for moving appliances."},
+    {"id": "walkway", "name": "Walkway between objects", "w": 0.9, "notes": "Rule of thumb for one person. Check your local code for exits and corridors."}
+  ]
+}

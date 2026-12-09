@@ -1,0 +1,24 @@
+{
+  "name": "fitout",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Phone scan to measured floor plan, 3D walkthrough and fit checks, driven by Claude.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:viewer": "esbuild viewer/viewer.js --bundle --format=iife --minify --target=es2020 --outfile=viewer/dist/viewer.min.js",
+    "example": "sh examples/office-wing/build.sh",
+    "test": "node tests/run.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1",
+    "three": "^0.185.1"
+  },
+  "optionalDependencies": {
+    "puppeteer": "^25.10.0"
+  },
+  "engines": {
+    "node": ">=22",
+    "python": ">=3.9"
+  }
+}
