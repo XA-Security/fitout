@@ -3176,7 +3176,7 @@
   "CTR_H": 1.07,
   "DESK_H": 0.74,
   "T": 0.6096,
-  "title": "Office wing · test-fit · 3D",
+  "title": "Office wing · test-fit",
   "caption": "office wing · test-fit · indicative",
   "note": "<b>Indicative only.</b> One wing of a real office, planned from a free phone LiDAR scan; only the 2.53 m ceiling height is measured, every other height is assumed. Tile grid and pot layout are drawn centred on each room. <b>Building work</b> shows walls coming out (red) and walls going in or upgraded (blue). The rest of the floor is left out on purpose: this slice was cut with tools/redact.py.",
   "brand": {

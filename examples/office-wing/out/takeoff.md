@@ -1,4 +1,4 @@
-# Quantity takeoff: Office wing · test-fit · 3D
+# Quantity takeoff: Office wing · test-fit
 
 Every measured length is good to about ±0.1 m, so each ± below is a worst case. Order to the high number, and tape-measure anything you are about to cut, buy or sign for. Wall height 2.55 m; paint areas are gross (openings not deducted).
 

@@ -141,6 +141,6 @@
 <text x="206.8" y="392.5" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#1c1c1c">5 m</text>
 </g>
 <g transform="translate(498.3 9.2) rotate(0.0)"><path d="M0,-20 L7,10 L0,5 L-7,10 Z" fill="#1c1c1c"/><text y="-25" font-size="11" font-weight="bold" text-anchor="middle">N</text></g>
-<text x="-13.2" y="-78.8" font-size="20" font-weight="bold" text-anchor="start" fill="#1c1c1c">Office wing · test-fit · 3D</text>
+<text x="-13.2" y="-78.8" font-size="20" font-weight="bold" text-anchor="start" fill="#1c1c1c">Office wing · test-fit</text>
 <text x="-13.2" y="419.5" font-size="10" font-weight="normal" text-anchor="start" fill="#555">Accuracy about ±0.1 m from a phone scan. Tape-measure anything that has to fit before you buy or build.</text>
 </svg>
