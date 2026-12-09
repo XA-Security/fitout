@@ -42,5 +42,22 @@ ends and where each phrase starts, measured on the recordings. Change a line in 
 (`voice.py --force <key>`), then re-measure it, or the subtitles drift. The page warns in the console if a line
 runs past the end of its scene.
 
+Two portrait versions for social, laid out for phones (subtitles and text clear of each platform's buttons):
+
+```sh
+# Instagram Reel, 9:16 at 1080x1920: the short cut minus the pen-markup and red-blue beats, 81 s
+REPO=github.com/XA-Security/fitout CUT=reel FORMAT=vertical node media/reel/render.cjs
+python3 media/reel/music.py media/reel/out/music-reel-vertical.wav media/reel/out/schedule-reel-vertical.json
+python3 media/reel/mix.py --sfx -reel-vertical      # media/fitout-reel-reel-vertical.mp4
+
+# LinkedIn feed, 4:5 at 1080x1350: the short cut, 95 s
+REPO=github.com/XA-Security/fitout CUT=short FORMAT=feed45 node media/reel/render.cjs
+python3 media/reel/music.py media/reel/out/music-short-feed45.wav media/reel/out/schedule-short-feed45.json
+python3 media/reel/mix.py --sfx -short-feed45       # media/fitout-reel-short-feed45.mp4
+```
+
+`FORMAT` sets the page size and the layout; `CUT=reel` is a shorter cut, and the portrait layouts only cover
+`CUT=short` and `CUT=reel` (the page warns otherwise). The page takes the same as `&cut=reel&fmt=vertical`.
+
 To check a few frames without rendering the lot: `node media/reel/render.cjs --at 2,10,45 /tmp/reel-stills`.
 To watch it in real time, serve the repo root and open `media/reel/reel.html?play` (add `&cut=short` for the short cut).

@@ -3,10 +3,12 @@
 //
 //   node media/reel/render.cjs                      -> media/fitout-reel-silent.mp4
 //   CUT=short node media/reel/render.cjs            -> media/fitout-reel-short-silent.mp4 (the ~95 s cut)
+//   CUT=reel FORMAT=vertical node media/reel/render.cjs  -> media/fitout-reel-reel-vertical-silent.mp4 (~80 s, 1080x1920, Instagram Reels)
+//   CUT=short FORMAT=feed45 node media/reel/render.cjs   -> media/fitout-reel-short-feed45-silent.mp4 (1080x1350, LinkedIn feed)
 //   node media/reel/render.cjs --at 2,10,45 <dir>   -> PNG stills at those seconds, for checking
 //   REPO=github.com/XA-Security/fitout node media/reel/render.cjs   puts the repo URL on the closing card
 //
-// It also writes media/reel/out/schedule.json. Then: python3 media/reel/music.py, python3 media/reel/mix.py (see media/reel/README.md).
+// It also writes media/reel/out/schedule<suffix>.json, the suffix being -<CUT>-<FORMAT> for whichever are set. Then: python3 media/reel/music.py, python3 media/reel/mix.py (see media/reel/README.md).
 const puppeteer = require('puppeteer');
 const http = require('http');
 const path = require('path');
@@ -17,7 +19,12 @@ const ROOT = path.resolve(__dirname, '../..');
 const FPS = 30;
 const args = process.argv.slice(2);
 const at = args[0] === '--at' ? args[1].split(',').map(Number) : null;
-const out = at ? path.resolve(args[2] || 'reel-stills') : path.resolve(args[0] || path.join(ROOT, process.env.CUT === 'short' ? 'media/fitout-reel-short-silent.mp4' : 'media/fitout-reel-silent.mp4'));
+const CUT = process.env.CUT || '', FORMAT = process.env.FORMAT || '';
+const SIZES = { '': [1920, 1080], vertical: [1080, 1920], feed45: [1080, 1350] };
+if (!SIZES[FORMAT]) throw new Error('FORMAT is vertical, feed45 or unset (1920x1080)');
+const [VW, VH] = SIZES[FORMAT];
+const SFX = (CUT ? '-' + CUT : '') + (FORMAT ? '-' + FORMAT : '');
+const out = at ? path.resolve(args[2] || 'reel-stills') : path.resolve(args[0] || path.join(ROOT, `media/fitout-reel${SFX}-silent.mp4`));
 const MAC = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CHROME = process.env.CHROME || (fs.existsSync(MAC) ? MAC : undefined);
 const GPU = ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])];
@@ -43,7 +50,7 @@ async function open(flags, url) {
   const errs = [];
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errs.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
-  await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
+  await page.setViewport({ width: VW, height: VH, deviceScaleFactor: 1 });
   await page.goto(url, { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction('window.__reelReady === true', { timeout: 240000 });
   const gl = await page.evaluate(() => {
@@ -56,8 +63,7 @@ async function open(flags, url) {
 
 (async () => {
   const srv = await serve();
-  const SHORT = process.env.CUT === 'short', SFX = SHORT ? '-short' : '';
-  const qs = [process.env.REPO && `repo=${encodeURIComponent(process.env.REPO)}`, SHORT && 'cut=short'].filter(Boolean).join('&');
+  const qs = [process.env.REPO && `repo=${encodeURIComponent(process.env.REPO)}`, CUT && `cut=${CUT}`, FORMAT && `fmt=${FORMAT}`].filter(Boolean).join('&');
   const url = `http://127.0.0.1:${srv.address().port}/media/reel/reel.html` + (qs ? '?' + qs : '');
   let s;
   try { s = await open(GPU, url); if (/swiftshader/i.test(s.gl)) throw new Error('software GL'); }

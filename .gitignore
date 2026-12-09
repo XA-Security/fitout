@@ -9,4 +9,5 @@ examples/*/stills/
 
 # reel renders: the GIF is committed as the README hero, the MP4s are not
 media/*.mp4
+media/social/
 media/reel/out/

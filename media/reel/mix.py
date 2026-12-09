@@ -2,6 +2,7 @@
 
     python3 media/reel/mix.py            # full cut:  media/fitout-reel.mp4
     python3 media/reel/mix.py --short    # short cut: media/fitout-reel-short.mp4
+    python3 media/reel/mix.py --sfx -reel-vertical   # any other render: the suffix render.cjs used
 
 Each line starts where reel.html scheduled it (schedule.json, written by render.cjs). The music ducks under the
 voice with a sidechain compressor, and the result is normalised to -16 LUFS for the web.
@@ -16,6 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, "out")
 short = "--short" in sys.argv
 sfx = "-short" if short else ""
+if "--sfx" in sys.argv:
+    sfx = sys.argv[sys.argv.index("--sfx") + 1]
 sched_path = os.path.join(OUT, f"schedule{sfx}.json")
 music = os.path.join(OUT, f"music{sfx}.wav")
 silent = os.path.join(ROOT, "media", f"fitout-reel{sfx}-silent.mp4")
