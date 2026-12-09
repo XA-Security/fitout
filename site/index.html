@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fitout: phone scan to measured floor plan and 3D, with Claude Code</title>
+<meta name="description" content="A free Claude Code plugin. Scan a room with your phone, get back a measured floor plan, test-fits from your own napkin sketches, a 3D walkthrough, a DXF, a quantity takeoff and straight answers to will it fit.">
+<link rel="canonical" href="https://xa-security.github.io/fitout/">
+<link rel="icon" type="image/png" href="mark-512.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="fitout: measured, not imagined">
+<meta property="og:description" content="Phone scan in, measured floor plan, 3D walkthrough, DXF and fit checks out. A free, open-source Claude Code plugin.">
+<meta property="og:url" content="https://xa-security.github.io/fitout/">
+<meta property="og:image" content="https://xa-security.github.io/fitout/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#0e1114; --ink:#f3f4f6; --mut:#9aa4b2; --card:#151a20; --line:#272e38; --pink:#ff3d8b; --blue:#93c5fd; --amber:#fde047; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 24px 40px; }
+  header { text-align: center; }
+  header img { width: min(300px, 70vw); height: auto; }
+  .tag { margin: 10px 0 0; font-size: 20px; font-weight: 600; color: var(--ink); }
+  .lede { margin: 26px auto 0; max-width: 680px; color: #d6dbe2; text-align: center; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 30px 0 0; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 10px; font-weight: 650; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--card); }
+  .btn.main { background: var(--pink); border-color: var(--pink); color: #0e1114; }
+  .btn:hover { border-color: var(--mut); }
+  .btn.main:hover { filter: brightness(1.08); }
+  .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  figure { margin: 40px 0 0; }
+  figure img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  figcaption { margin-top: 10px; font-size: 14px; color: var(--mut); text-align: center; }
+  h2 { font-size: 22px; margin: 48px 0 10px; letter-spacing: -.01em; }
+  p { margin: 0 0 14px; }
+  a { color: var(--blue); }
+  pre { margin: 0 0 14px; padding: 16px 18px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); overflow-x: auto; font: 15px/1.55 ui-monospace, Menlo, monospace; color: #e6e9ee; }
+  .note { border-left: 3px solid var(--amber); padding: 2px 0 2px 16px; color: #d6dbe2; }
+  ul { padding-left: 22px; margin: 0 0 14px; }
+  li { margin: 4px 0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 24px 24px 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--mut); }
+  footer a { color: var(--mut); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 style="margin:0"><img src="wordmark.svg" alt="fitout" width="300" height="110"></h1>
+    <p class="tag">Measured, not imagined.</p>
+  </header>
+
+  <p class="lede">Scan a room with your phone. Hand the file to Claude. You get back a measured floor plan, test-fits drawn from your own napkin sketches, a 3D walkthrough you can email, a CAD file for the architect, a quantity takeoff for the contractor, and straight answers to "will it fit?". Each one has its error bar printed on it.</p>
+
+  <div class="cta">
+    <a class="btn main" href="walkthrough.html">Open the 3D walkthrough</a>
+    <a class="btn" href="plan.html">See the floor plan</a>
+    <a class="btn" href="https://github.com/XA-Security/fitout">Get it on GitHub</a>
+  </div>
+
+  <figure>
+    <img src="fitout-reel.gif" width="720" height="405" alt="A phone scan becomes a measured floor plan, napkin markups become test-fits, and the plan becomes a furnished 3D walkthrough." loading="lazy">
+    <figcaption>The real run, one wing of it. With sound: <a href="https://github.com/XA-Security/fitout/releases/download/v0.2.0/fitout-reel-short.mp4">95-second cut</a> or <a href="https://github.com/XA-Security/fitout/releases/download/v0.2.0/fitout-reel.mp4">full walkthrough</a>. The voice is AI-generated; the prompts, pictures and answers are the real ones.</figcaption>
+  </figure>
+
+  <h2>Try the example</h2>
+  <p>The <a href="walkthrough.html">3D walkthrough</a> is one self-contained HTML file: drag to look around, click the named views, toggle the ceiling. It came from a free Polycam scan, ten prompts and three napkin markups. The same run produced a <a href="plan.dxf">DXF</a> any CAD program opens and a <a href="takeoff.csv">quantity takeoff</a> with a plus-or-minus on every line.</p>
+
+  <h2>Run it on your own scan</h2>
+  <p>Install the plugin in <a href="https://claude.com/claude-code">Claude Code</a>:</p>
+  <pre>/plugin marketplace add XA-Security/fitout
+/plugin install fitout@fitout</pre>
+  <p>Then drag your scan in and talk to it the way you'd talk to a designer:</p>
+  <pre>Make me a measured floor plan from scan.glb. I want an office
+with 4 desks, an 8-seat huddle room and a small gym.</pre>
+  <p>Any LiDAR scanning app works. fitout reads GLB, OBJ, PLY, STL, USDZ, FBX, LAS, LAZ, E57, PTS, XYZ and PCD. No CAD, no subscription, no architect for the first pass.</p>
+
+  <h2>What you get</h2>
+  <ul>
+    <li>A dimensioned floor plan, every dimension taken wall to wall</li>
+    <li>Test-fits from your markups: draw on a printout in red and blue, send a photo back</li>
+    <li>A 3D walkthrough in one HTML file that runs offline and emails like a PDF</li>
+    <li>"Will it fit?" answers with clearances, drawn to scale</li>
+    <li>A layered DXF for the architect and a takeoff for the contractor</li>
+    <li>A redaction tool that cuts a shareable slice, so you never post your whole floor</li>
+  </ul>
+
+  <p class="note">A phone scan is good to about ±0.1 m and drifts over distance. Every drawing says so. Tape-measure anything that has to fit before you buy or build. This is a planning tool, not a survey.</p>
+</main>
+<footer>
+  Made by <a href="https://xasecurity.ca">XA Security</a> in Calgary with Claude Code. 3D by <a href="https://threejs.org">three.js</a>. Free and open source under the <a href="https://github.com/XA-Security/fitout/blob/main/LICENSE">MIT licence</a>.
+</footer>
+</body>
+</html>

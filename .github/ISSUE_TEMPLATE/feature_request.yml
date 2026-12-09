@@ -1,0 +1,16 @@
+name: Idea or request
+description: A format, an export, a fit check or anything else you wish it did.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What were you trying to do?
+      description: The job, not the feature. "Get the plan into SketchUp" tells us more than "add SKP export".
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What happens now
+      description: How you work around it today, if you do.

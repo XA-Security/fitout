@@ -1,0 +1,47 @@
+name: Bug report
+description: Something gave a wrong answer, crashed, or wouldn't read your scan.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please don't attach a whole-floor scan or anything showing an address. Crop it, or cut a slice with `tools/redact.py`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked for, what you got, and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: scanner
+    attributes:
+      label: Scanner app and export format
+      placeholder: e.g. Polycam, GLB
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error or output
+      description: Paste the error, or the part of the plan or answer that's wrong.
+      render: shell
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: fitout version, OS, Python and Node versions.
+      placeholder: fitout 0.2.0, macOS 15, Python 3.12, Node 22
+  - type: dropdown
+    id: tests
+    attributes:
+      label: Does `npm test` pass on your machine?
+      options:
+        - "Yes"
+        - "No (paste the summary above)"
+        - "Didn't run it"
+  - type: textarea
+    id: file
+    attributes:
+      label: File (optional)
+      description: Attach a cropped scan, scene.json or markup that shows the problem, if you can share it.

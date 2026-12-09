@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and show-and-tell
+    url: https://github.com/XA-Security/fitout/discussions
+    about: How do I, will it work with, look what I made.
+  - name: Report a security problem
+    url: https://github.com/XA-Security/fitout/security/advisories/new
+    about: Please report security problems privately, not as an issue.
