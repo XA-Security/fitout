@@ -1,0 +1,44 @@
+name: pages
+
+# Publishes the live demo: site/index.html plus the finished office-wing example.
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - examples/office-wing/out/**
+      - media/fitout-reel.gif
+      - media/social-preview.png
+      - media/logo/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          cp site/index.html _site/
+          cp examples/office-wing/out/walkthrough.html examples/office-wing/out/plan.html examples/office-wing/out/plan.dxf examples/office-wing/out/takeoff.csv _site/
+          cp media/fitout-reel.gif media/social-preview.png media/logo/wordmark.svg media/logo/mark-512.png _site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
