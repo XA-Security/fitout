@@ -14,8 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ["3.9", "3.13"]
+        # 3.9 is the python3 that ships with the Mac command-line tools, so it stays
+        # tested. Ubuntu 26.04 (ubuntu-latest) has no 3.9 build; 24.04 still does.
+        include:
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: ubuntu-24.04, python: "3.9" }
+          - { os: macos-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.9" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
