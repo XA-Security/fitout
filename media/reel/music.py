@@ -3,7 +3,7 @@
     python3 media/reel/music.py [out.wav] [schedule.json]
 
 96 BPM, Cmaj7 - Am7 - Fmaj7 - G6, one chord a bar. The length and the section changes (kick in, hats in,
-the 3D lift, the Day 2 break, the close) come from the schedule.json that render.cjs writes, so the music
+the 3D lift, the will-it-fit break, the close) come from the schedule.json that render.cjs writes, so the music
 follows reel.html whenever the beats move. Render the pictures first.
 """
 import json

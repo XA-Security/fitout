@@ -1,10 +1,10 @@
 # How this example was actually made
 
-These are the real prompts, in order, typed into Claude Code over two days (3 and 4 December 2026). Attachments are named in brackets and the pictures are in this folder. We left out the housekeeping messages ("continue", "my usage limit reset") and one unrelated request.
+These are the real prompts, in order, typed into Claude Code on 3 and 4 December 2026, in between other work. Attachments are named in brackets and the pictures are in this folder. We left out the housekeeping messages ("continue", "my usage limit reset") and one unrelated request.
 
 **What we held back.** This is our own office. The 3D model, the DXF and the materials list cover one wing of the floor, cut out of the full scene with `tools/redact.py`. The whole floor appears only as the page we drew on in step 5, cropped to the plan, with the labels in one room taken off. The landlord's plan appears only as a crop around the shared core and the closet, in steps 8 and 10. Nothing here names the building or says how the space is secured. Words cut from a prompt show as […]; a word we replaced is in [square brackets]. Everything else is as typed.
 
-## Day 1: scan to 3D
+## Part 1: scan to 3D
 
 **1.** Finding the file.
 
@@ -70,7 +70,7 @@ What came back: the boardroom kept as built, 16 at the table and 4 on the wall �
 >
 > give each office a plant
 
-## Day 2: will it fit?
+## Part 2: will it fit?
 
 **8.** The landlord's leasing plan: a low-res picture of the whole floor with no dimensions on it, one room circled. Here it is cropped around the shared core → `13-landlord-plan-circled.png`. The answer → `10-washroom-fit-v1.png`
 

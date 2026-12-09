@@ -7,6 +7,11 @@
 
 <p align="center"><strong>Measured, not imagined.</strong></p>
 
+<p align="center">
+  <a href="https://xa-security.github.io/fitout/walkthrough.html"><strong>Open the live 3D example</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/XA-Security/fitout/actions/workflows/test.yml"><img alt="tests" src="https://github.com/XA-Security/fitout/actions/workflows/test.yml/badge.svg"></a>
+</p>
+
 Scan a room with your phone. Hand the file to Claude. You get back a measured floor plan, test-fits drawn from your own napkin sketches, a 3D walkthrough you can email, a CAD file for the architect, a quantity takeoff for the contractor, and straight answers to "will it fit?". Each one has its error bar printed on it.
 
 ![fitout: from a phone scan to a furnished 3D walkthrough](media/fitout-reel.gif)
@@ -17,12 +22,12 @@ You don't need CAD, an architect for the first pass, or a subscription. We used 
 
 ## Try it in 60 seconds
 
+**[Open the finished example in your browser](https://xa-security.github.io/fitout/walkthrough.html)**, or its [floor plan](https://xa-security.github.io/fitout/plan.html). The walkthrough is one self-contained HTML file: drag to look around, click the named views, and toggle the ceiling. To run it offline, with nothing to install:
+
 ```
 git clone https://github.com/XA-Security/fitout && cd fitout
 open examples/office-wing/out/walkthrough.html
 ```
-
-That's the finished example: one self-contained HTML file. Drag to look around, click the named views, and toggle the ceiling. It runs offline in any browser, with nothing to install.
 
 To run it from the scan up, install the plugin in Claude Code and hand it our scan, cropped to the wing:
 
@@ -36,7 +41,7 @@ To run it from the scan up, install the plugin in Claude Code and hand it our sc
 
 ## What we actually did
 
-We were weighing a move to a smaller office with more daylight. Over two days, this is how the plan got made: ten prompts, three napkin markups, one phone scan, and the odd "continue".
+We were weighing a move to a smaller office with more daylight. This is how the plan got made: ten prompts, three napkin markups, one phone scan, and the odd "continue".
 
 This is our own office, so the 3D model, the DXF and the takeoff cover **one wing** of the floor, cut out of the full scene with [`tools/redact.py`](#share-a-slice-not-your-floor). The whole floor appears only as the page we drew on in pen, and the landlord's plan only as a crop around the shared core and the closet. The prompts, each markup and the fit checks are in [`examples/office-wing/process/`](examples/office-wing/process/), word for word apart from what we marked as cut.
 
@@ -152,11 +157,12 @@ npm run example
 
 `npm run example` rebuilds everything in `examples/office-wing/out/` from `src/scene.json`: the walkthrough, plan, DXF and takeoff, plus the fit sketch.
 
-`npm test` covers four things:
+`npm test` covers five things:
 - It re-exports the example scan in eleven formats (thirteen with `laspy` and `pye57` installed for LAZ and E57), reads each one back, and checks the floor, ceiling, wall angle and footprint against the original.
 - It checks the DXF and takeoff against hand-worked answers.
 - It runs the awkward rooms and broken inputs real people send.
 - It checks that a redacted slice keeps nothing from outside it.
+- It builds a walkthrough from a hostile `scene.json` and checks the page runs none of it and inlines only images.
 
 To render PNG stills, run `npm run example -- --stills` (needs `npm install` for puppeteer, and Chrome). To change the viewer itself, run `npm install && npm run build:viewer`.
 
@@ -192,6 +198,10 @@ spec.json ──fit_sketch.py──▶ will-it-fit sketch (PNG)
 | `examples/office-wing/` | the real run, one wing of it: scan, sketch, prompts, plans, 3D, fit checks |
 | `tests/` | format round-trips, exports, awkward rooms, redaction, the viewer |
 | `media/reel/` | the demo reel above, rendered from the example by a script (no video editor); the narration is AI-generated |
+
+## Help
+
+Questions and show-and-tell go in [Discussions](https://github.com/XA-Security/fitout/discussions). Bugs go in [Issues](https://github.com/XA-Security/fitout/issues): name your scanner app and export format. Report security problems privately ([how](SECURITY.md)). It's free and kept up on a best-effort basis; [CONTRIBUTING.md](CONTRIBUTING.md) says how to help.
 
 ## Credits
 
