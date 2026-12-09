@@ -11,6 +11,8 @@ Scan a room with your phone. Hand the file to Claude. You get back a measured fl
 
 ![fitout: from a phone scan to a furnished 3D walkthrough](media/fitout-reel.gif)
 
+With sound: [the 95-second cut](https://github.com/XA-Security/fitout/releases/download/v0.2.0/fitout-reel-short.mp4) or [the full three-minute walkthrough](https://github.com/XA-Security/fitout/releases/download/v0.2.0/fitout-reel.mp4). The voice is AI-generated; the prompts, pictures and answers are the real ones.
+
 You don't need CAD, an architect for the first pass, or a subscription. We used the free Polycam app, exported the free file it offered (GLB), and dragged it into Claude Code. Any LiDAR scanning app works: fitout reads GLB, OBJ, PLY, STL, USDZ, FBX, LAS, LAZ, E57, PTS, XYZ and PCD ([choose your scanner](#choose-your-scanner)).
 
 ## Try it in 60 seconds
@@ -34,20 +36,20 @@ To run it from the scan up, install the plugin in Claude Code and hand it our sc
 
 ## What we actually did
 
-We were weighing a move to a smaller office with more daylight. Over two days, this is how the plan got made: ten prompts, three napkin markups, one phone scan, and a few "continue"s.
+We were weighing a move to a smaller office with more daylight. Over two days, this is how the plan got made: ten prompts, three napkin markups, one phone scan, and the odd "continue".
 
-This is our own office, so the public example is **one wing** of the floor, cut out of the full scene with [`tools/redact.py`](#share-a-slice-not-your-floor). The whole-floor plan, the markups outside the wing and the building's own drawings stay private. The prompts, each markup (cropped to the wing, or with the plan blurred) and the fit checks are in [`examples/office-wing/process/`](examples/office-wing/process/), word for word apart from what we marked as cut.
+This is our own office, so the 3D model, the DXF and the takeoff cover **one wing** of the floor, cut out of the full scene with [`tools/redact.py`](#share-a-slice-not-your-floor). The whole floor appears only as the page we drew on in pen, and the landlord's plan only as a crop around the shared core and the closet. The prompts, each markup and the fit checks are in [`examples/office-wing/process/`](examples/office-wing/process/), word for word apart from what we marked as cut.
 
-![Six steps from the worked example: napkin sketch, test-fit, pen markup with the plan blurred, final plan, 3D walkthrough, washer-and-dryer fit](media/storyboard.png)
+![Six steps from the worked example: napkin sketch, the test-fit drawn from it, pen markup, red-and-blue markup, 3D walkthrough, washer-and-dryer fit](media/storyboard.png)
 
 | You give it | It gives you back |
 |---|---|
 | A phone LiDAR scan and a wish list: *"Boardroom - 20 seats, [Private] Office - 1 desk … Huddle Room - 8 seats, Ops Office - 4 desks"* | A measured plan of what's there: walls, doors, glass, columns and clear room sizes. Each room on the wish list is placed and graded yes / snug / tight. |
-| Its own plan back, printed and scribbled on: *"I was thinking more like this. Does it work?"* | A test-fit to scale, with the building work it implies. |
+| Its own plan back, printed and scribbled on: *"I was thinking more like this. Does it work?"* | A test-fit to scale, with the building work it implies, and a straight verdict: it beats the first test-fit, but the boardroom seats 16 at the table, not 20. |
 | A constraint: *"The goal is not to rebuild existing rooms. cheap cheap!"* | A revision that moves the rooms into the walls already there. |
 | Two more markups, the last a phone photo of the screen: *"red lines is delete wall. blue is door. can you render this out in 3d now?"* | A 3D model of the final layout, plus a DXF and a takeoff: in this wing, 49.3 m of existing wall kept, 11 m new, 4.3 m out. |
 | *"a small bistro table in the kitchenette … 4 desks along the windows, a tv on one of the walls … make the spare a small gym … make huddle soundproof as a build note"* | A furnished walkthrough, one HTML file that opens offline. |
-| A building drawing with one room circled: *"if we have enough room to put a stacking washer and dryer and a shower stall in there"* | The drawing scaled against the scan, the fixtures drawn to size, and a verdict that names the dimension that decides it. |
+| The landlord's plan, a low-res picture with no dimensions, one room circled: *"if we have enough room to put a stacking washer and dryer and a shower stall in there"* | The plan scaled against walls measured in the scan (about 18 px to the metre; a doorway on it comes out at a standard 36"), the fixtures drawn to size, and a verdict that names the dimension that decides it. |
 | Two boxes drawn on it: *"steal a bit of space from the adjacent closet?"* | A full-size 27" stack in a slice of the janitor closet and a custom 30" shower. Plus a note that the new door must be 32" wide, or the machine won't get in. |
 
 The realtor saw the result before we did anything else with it. That's why this repo exists.
@@ -189,7 +191,7 @@ spec.json ──fit_sketch.py──▶ will-it-fit sketch (PNG)
 | `skills/fitout/SKILL.md` | the method Claude follows |
 | `examples/office-wing/` | the real run, one wing of it: scan, sketch, prompts, plans, 3D, fit checks |
 | `tests/` | format round-trips, exports, awkward rooms, redaction, the viewer |
-| `media/reel/` | the demo reel above, rendered from the example by a script (no video editor) |
+| `media/reel/` | the demo reel above, rendered from the example by a script (no video editor); the narration is AI-generated |
 
 ## Credits
 

@@ -6,13 +6,15 @@
 <link rel="icon" href="data:,">
 <!--
   The fitout demo reel, as a page. Every frame is a pure function of time: seek(t) draws it.
-  render.cjs steps seek() 30 times a second and pipes screenshots to ffmpeg.
-  Open with ?play to watch it in real time. Serve the repo root over http (render.cjs does),
+  render.cjs steps seek() 30 times a second and pipes screenshots to ffmpeg, then writes out/schedule.json
+  (when each narration line starts) for music.py and mix.py.
+  Open with ?play to watch it in real time (no sound); add &cut=short for the short cut. Serve the repo root over http (render.cjs does),
   so the 3D walkthrough iframe is same-origin and the reel can drive its camera.
-  Everything shown is from examples/office-wing: the real prompts (process/prompts.md), the real
-  napkin sketch and fit drawings, and the real walkthrough. It is one wing of our own office: plans are
-  cropped to the wing, the whole-floor pen markup has the plan blurred under the ink, and the building's
-  own drawing is named on screen but not shown.
+  Everything shown is from examples/office-wing: the real prompts (process/prompts.md), the real napkin
+  sketch, pen markup and fit drawings, and the real walkthrough. It is one wing of our own office: plans are
+  cropped to the wing, and the landlord's plan is a crop with the linework only.
+  Timing: each beat is laid out round its narration line (narration.json; word times from the recorded
+  stems). A prompt card stays up HOLD seconds after its last character is typed.
 -->
 <style>
   :root { --bg:#0e1114; --ink:#f3f4f6; --mut:#9aa4b2; --card:#151a20; --line:#272e38; --blue:#3b82f6; --red:#ef4444; --amber:#f59e0b; --green:#22c55e; }
@@ -23,14 +25,14 @@
   #three { position: absolute; inset: 0; width: 1920px; height: 1080px; border: 0; opacity: 0; z-index: 0; }
   #shade { position: absolute; inset: 0; background: #0b0d10; opacity: 0; z-index: 0; }
   #frames { position: absolute; inset: 0; z-index: 1; }
-  #cardwrap { z-index: 3; } #verd { z-index: 4; } #strip, #step, #cap { z-index: 5; } #title { z-index: 6; }
+  #ov, #calc { z-index: 2; } #cardwrap { z-index: 3; } #verd { z-index: 4; } #strip, #step { z-index: 5; } #title { z-index: 6; } #sub { z-index: 7; }
   .frame { position: absolute; overflow: hidden; border-radius: 16px; background: #fff; opacity: 0;
     box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); }
   .frame img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-  .tag { position: absolute; right: 18px; top: 16px; padding: 8px 16px; border-radius: 999px; font-size: 22px; font-weight: 650;
-    color: #fff; letter-spacing: .01em; box-shadow: 0 4px 14px rgba(0,0,0,.25); display: none; }
-  .tag.red { background: #dc2626; } .tag.blue { background: #2563eb; } .tag.grey { background: #374151; }
-  #cardwrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+  .tab { position: absolute; height: 40px; padding: 0 16px; border-radius: 10px 10px 0 0; font: 650 19px/40px -apple-system, system-ui, sans-serif;
+    color: #fff; letter-spacing: .01em; white-space: nowrap; opacity: 0; }
+  .tab.red { background: #dc2626; } .tab.blue { background: #2563eb; } .tab.grey { background: #374151; }
+  #cardwrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-bottom: 80px; opacity: 0; }
   #card { width: 1360px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 40px 52px 46px;
     box-shadow: 0 40px 120px rgba(0,0,0,.6); }
   #card .who { font: 600 20px/1 -apple-system, system-ui, sans-serif; color: var(--mut); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 22px; display: flex; gap: 14px; align-items: center; }
@@ -48,23 +50,31 @@
   #txt mark.r { background: rgba(239,68,68,.38); }
   #txt .gh, #txt .gh mark { color: transparent; background: transparent; }
   #txt .cur { display: inline-block; width: .6em; height: 1.1em; background: var(--blue); vertical-align: -0.18em; margin-left: 2px; }
-  #strip { position: absolute; left: 50%; top: 30px; transform: translateX(-50%); width: max-content; max-width: 1180px; padding: 14px 26px; border-radius: 14px;
+  #strip { position: absolute; left: 450px; top: 30px; width: max-content; max-width: 1430px; padding: 14px 26px; border-radius: 14px;
     background: rgba(14,17,20,.86); border: 1px solid rgba(255,255,255,.08); font: 500 26px/1.38 ui-monospace, Menlo, monospace; color: #dfe4ea;
     opacity: 0; text-align: left; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
   #strip .pr { color: var(--blue); font-weight: 700; margin-right: 12px; }
   #step { position: absolute; left: 36px; top: 34px; padding: 10px 16px; border-radius: 10px; background: rgba(14,17,20,.8); font: 650 21px/1 -apple-system, system-ui, sans-serif; letter-spacing: .14em; color: var(--mut);
     text-transform: uppercase; opacity: 0; }
   #step b { color: var(--ink); font-weight: 700; }
-  #cap { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); padding: 16px 32px; border-radius: 16px; white-space: nowrap;
-    background: rgba(10,12,15,.84); font-size: 40px; font-weight: 650; letter-spacing: -.01em; opacity: 0; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
-  #cap.big { font-size: 62px; padding: 26px 48px; bottom: 470px; }
-  #cap em { font-style: normal; color: #93c5fd; }
-  #verd { position: absolute; display: flex; flex-direction: column; gap: 14px; opacity: 0; }
-  .pill { display: inline-flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 14px; background: rgba(14,17,20,.92);
+  #sub { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 12px 28px; border-radius: 14px; white-space: nowrap;
+    background: rgba(10,12,15,.84); font: 600 38px/1.3 -apple-system, system-ui, sans-serif; letter-spacing: -.005em; color: #f3f4f6; opacity: 0;
+    box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  #verd { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; opacity: 0; }
+  .pill { display: inline-flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 14px; background: rgba(14,17,20,.97);
     border: 1px solid rgba(255,255,255,.1); font-size: 30px; font-weight: 650; white-space: nowrap; line-height: 1.25; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
   .pill i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
-  .pill.w { white-space: normal; width: 420px; font-size: 28px; }
+  .pill.w { white-space: normal; font-size: 28px; }
   .pill.g i { background: var(--green); } .pill.a i { background: var(--amber); } .pill.r i { background: var(--red); }
+  #ov { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; pointer-events: none; overflow: visible; }
+  #calc { position: absolute; left: 990px; top: 230px; width: 860px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; opacity: 0; }
+  .crow { padding: 14px 24px; border-radius: 14px; background: rgba(14,17,20,.92); border: 1px solid rgba(255,255,255,.1);
+    font: 600 30px/1.3 -apple-system, system-ui, sans-serif; color: #e6e9ee; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .crow .k { display: block; font: 650 18px/1 -apple-system, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); margin-bottom: 8px; }
+  .crow b { color: #fde047; font-weight: 700; }
+  .crow.big { font-size: 46px; font-weight: 750; color: #fde047; letter-spacing: -.5px; }
+  .crow.big small { display: block; font-size: 26px; font-weight: 600; color: #e6e9ee; letter-spacing: 0; margin-top: 4px; }
+  .crow .ok { color: #4ade80; }
   #title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; }
   .wm { height: 196px; width: auto; display: block; margin-bottom: 18px; }
   .tl { font-size: 58px; font-weight: 600; letter-spacing: -1px; margin-top: 18px; color: #e5e7eb; }
@@ -83,12 +93,14 @@
   <iframe id="three" title="3D walkthrough"></iframe>
   <div id="shade"></div>
   <div id="frames"></div>
+  <svg id="ov" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="calc"></div>
   <div id="cardwrap"><div id="card"><div class="who"><i></i>Prompt, typed into Claude Code</div><div id="chip"></div><div id="txt"></div></div></div>
   <div id="verd"></div>
   <div id="strip"></div>
   <div id="step"></div>
-  <div id="cap"></div>
   <div id="title"></div>
+  <div id="sub"></div>
 </div>
 <script>
 const Q = new URLSearchParams(location.search);
@@ -96,19 +108,48 @@ const REPO = Q.get('repo') || '';
 const XA_MARK = new Image(); XA_MARK.src = 'xa-mark-white.png';
 const EX = '../../examples/office-wing/';
 const P = EX + 'process/';
-const IM = {
-  scan:  [EX + 'scan/topdown.png', 1284, 894],
-  walls: [EX + 'scan/overlay.png', 1284, 894],
-  meas:  [P + '02-measured-plan.png', 752, 745],
-  nap:   [P + '03-napkin-sketch.png', 488, 500],
-  fitA:  [P + '04-test-fit-a.png', 752, 745],
-  fitB:  [P + '05-test-fit-b-cheap.png', 752, 745],
-  pen:   [P + '06-markup-pen.png', 1177, 752],
-  rb:    [P + '07-markup-red-blue.png', 700, 560],
-  fitF:  [P + '08-test-fit-b-final.png', 752, 745],
-  wf1:   [P + '10-washroom-fit-v1.png', 940, 631],
-  wf2:   [P + '11-washroom-fit-v2.png', 940, 631],
-  jan:   [P + '12-janitor-closet-fit.png', 960, 950],
+const IM = {   // [src, width, height shown]; the scan images are cut at 815 px to leave off their footer
+  scan:   [EX + 'scan/topdown.png', 1284, 815],
+  walls:  [EX + 'scan/overlay.png', 1284, 815],
+  meas:   [P + '02-measured-plan.png', 752, 745],
+  nap:    [P + '03-napkin-sketch.png', 488, 500],
+  nbr:    [P + '03b-napkin-boardroom.png', 416, 696],
+  fitA:   [P + '04-test-fit-a.png', 752, 745],
+  fitB:   [P + '05-test-fit-b-cheap.png', 752, 745],
+  board:  [P + '05b-boardroom-kept.png', 289, 512],
+  pen:    [P + '06-markup-pen.png', 1172, 738],
+  rb:     [P + '07-markup-red-blue.png', 700, 560],
+  fitF:   [P + '08-test-fit-b-final.png', 752, 745],
+  wf1:    [P + '10-washroom-fit-v1.png', 940, 631],
+  wf2:    [P + '11-washroom-fit-v2.png', 940, 631],
+  jan:    [P + '12-janitor-closet-fit.png', 960, 950],
+  plan13: [P + '13-landlord-plan-circled.png', 474, 574],
+  box14:  [P + '14-closet-boxes.png', 474, 574],
+};
+
+// ---------- narration: when each recorded line stops talking (s), and its subtitles [start in the line, text] ----------
+const VO_END = { title: 3.2, p1: 4.94, p2: 9.26, p3: 8.86, p4: 10.62, p5: 3.6, p6: 5.36, '3d': 8.62, p7: 3.42, day2: 4.84,
+  p8a: 17.36, p8b: 5.22, p9: 7.26, p10: 13.66, close: 7.5,
+  s2: 8.7, s8a: 15.1, s10: 11.0 };   // s*: lines recorded for the short cut
+const SUBS = {
+  p1: [[0, 'These are the real prompts from a real office move.'], [2.96, 'It starts with a free phone scan.']],
+  p2: [[0, 'We asked Claude for a floor plan and our list of rooms.'], [3.28, 'It found every wall in the scan,'], [5.52, 'measured it, and fitted the rooms in.'], [7.81, 'That’s test-fit A.']],
+  p3: [[0, 'Then we sketched what we actually wanted.'], [2.39, 'Claude checked it to scale.'], [4.13, 'It beat test-fit A on most counts,'], [6.3, 'but the boardroom only seats 16 at the table.']],
+  p4: [[0, 'Four chairs along the wall get us to 20.'], [2.65, 'That boardroom’s already built, and we wanted cheap.'], [6.14, 'So Claude kept every existing room,'], [8.61, 'and only added walls where it had to.']],
+  p5: [[0, 'Next came a messy pen markup.'], [2.37, 'Claude read every mark.']],
+  p6: [[0, 'Red means delete.'], [1.15, 'Blue means door.'], [2.59, 'We were settled, so we asked for it in 3D.']],
+  '3d': [[0, 'One file that opens offline.'], [2.59, 'It keeps 49 m of existing wall, and builds 11.'], [6.71, 'The materials list comes with it.']],
+  p7: [[0, 'Then we furnished it in plain English,'], [2.17, 'one room at a time.']],
+  day2: [[0, 'Day two.'], [1.36, 'Could a washer-dryer and a shower fit'], [3.6, 'in a closet down the hall?']],
+  p8a: [[0, 'The landlord’s plan is a low-res image'], [2.36, 'with no dimensions.'], [3.72, 'So Claude lined up walls we’d measured in the scan'], [6.3, 'with the same walls on the plan.'],
+        [8.53, 'That’s about 18 pixels to the metre,'], [10.89, 'and it scaled the closet from there.'], [13.06, 'The doorway comes out at a standard 36 inches,'], [16.0, 'so the scale holds.']],
+  p8b: [[0, 'A compact stack and a 36-inch shower fit.'], [3.4, 'A full-size stack doesn’t.']],
+  p9: [[0, 'A custom shower along the back wall?'], [2.36, 'Tight.'], [3.21, 'It needs 1.44 m, and the plan shows about 1.4.']],
+  s2: [[0, 'These are the real prompts from a real office move.'], [3.36, 'It starts with a free phone scan.'], [5.72, 'Claude found every wall, measured it,'], [7.7, 'and fitted our rooms in.']],
+  s8a: [[0, 'The landlord’s plan has no dimensions.'], [3.06, 'So Claude lined up walls from our scan'], [5.0, 'with the same walls on the plan.'], [7.7, 'That’s about 18 pixels to the metre.'],
+        [10.12, 'It scaled the closet from there,'], [11.88, 'and the doorway checks out at a standard 36 inches.']],
+  s10: [[0, 'So we borrowed a slice of the janitor closet next door.'], [3.78, 'Now a full-size stack fits.'], [7.0, 'Every answer is within about 10 cm,'], [9.66, 'so tape-measure before you buy.']],
+  p10: [[0, 'So we borrowed a slice of the janitor closet next door.'], [3.26, 'A full-size stack fits,'], [5.22, 'behind a new door at least 32 inches wide.'], [8.6, 'Every answer is within about 10 cm,'], [11.9, 'so tape-measure before you buy.']],
 };
 
 // ---------- maths ----------
@@ -117,19 +158,19 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const ramp = (t, a, b) => clamp((t - a) / (b - a));
 const fio = (t, d, i = .35, o = .35) => Math.min(ramp(t, 0, i), 1 - ramp(t, d - o, d));
-const L3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const f1 = (n) => n.toFixed(1);
 
 // ---------- elements ----------
 const $ = (s) => document.querySelector(s);
 const el = { three: $('#three'), shade: $('#shade'), frames: $('#frames'), cardwrap: $('#cardwrap'), chip: $('#chip'), txt: $('#txt'),
-  strip: $('#strip'), step: $('#step'), cap: $('#cap'), title: $('#title'), verd: $('#verd'), bgscan: $('#bgscan') };
+  strip: $('#strip'), step: $('#step'), title: $('#title'), verd: $('#verd'), bgscan: $('#bgscan'), ov: $('#ov'), calc: $('#calc'), sub: $('#sub') };
 const FR = {};
 for (const [k, [src, w]] of Object.entries(IM)) {
   const f = document.createElement('div'); f.className = 'frame';
   const img = new Image(); img.src = src; img.style.width = w + 'px';
-  const tag = document.createElement('div'); tag.className = 'tag';
-  f.append(img, tag); el.frames.append(f); FR[k] = { f, img, tag };
+  const tab = document.createElement('div'); tab.className = 'tab';
+  f.append(img); el.frames.append(f, tab); FR[k] = { f, img, tab };
 }
 el.bgscan.src = IM.scan[0];
 
@@ -137,17 +178,22 @@ let Z = 0, cam = null, memo = {};
 function setHTML(node, key, html) { if (memo[key] !== html) { memo[key] = html; node.innerHTML = html; } }
 
 // Draw an image in a frame. r = {x,y,w,h} on screen; v = {cx,cy,w}: source point at the frame centre, source width across the frame.
-function img(key, r, v, op, tag, kind) {
-  const { f, img: im, tag: tg } = FR[key];
+// The label sits on a tab above the frame's top-left corner.
+function img(key, r, v, op, label, kind) {
+  const { f, img: im, tab } = FR[key];
   if (op <= 0) return;
+  const z = ++Z;
   f.style.left = r.x + 'px'; f.style.top = r.y + 'px'; f.style.width = r.w + 'px'; f.style.height = r.h + 'px';
-  f.style.opacity = op; f.style.zIndex = ++Z;
+  f.style.opacity = op; f.style.zIndex = z;
   const k = r.w / v.w;
   im.style.transform = `translate(${r.w / 2 - v.cx * k}px, ${r.h / 2 - v.cy * k}px) scale(${k})`;
-  if (tag) { tg.style.display = 'block'; tg.className = 'tag ' + (kind || 'blue'); tg.textContent = tag; } else tg.style.display = 'none';
+  if (label) {
+    tab.textContent = label; tab.className = 'tab ' + (kind || 'blue');
+    tab.style.left = (r.x + 18) + 'px'; tab.style.top = (r.y - 40) + 'px'; tab.style.opacity = op; tab.style.zIndex = z;
+  }
 }
 // Fit an image into a box of at most mw x mh centred on (cx, cy): the frame rect.
-function fitR(key, mw, mh, cx = 960, cy = 560) {
+function fitR(key, mw, mh, cx = 960, cy = 540) {
   const [, W, H] = IM[key], k = Math.min(mw / W, mh / H), w = W * k, h = H * k;
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
@@ -157,9 +203,13 @@ function fullV(key, z = 1, fx = .5, fy = .5) {
   return { cx: clamp(fx * W, hw, W - hw), cy: clamp(fy * H, hh, H - hh), w: W / z };
 }
 
+// ---------- prompt cards ----------
+const HOLD = 3.0;   // seconds a card stays up after its last character is typed
+const nChars = (text) => text.reduce((n, s) => n + s[0].length, 0);
+const cardEnd = (K) => K.start + nChars(K.text) / K.cps + HOLD;
 function card(t, { chip, text, cps = 40, size = 36, start = .25 }) {
   // text: array of [string, mark?] where mark is '' | 'b' | 'r'
-  const total = text.reduce((n, s) => n + s[0].length, 0);
+  const total = nChars(text);
   let n = Math.floor((t - start) * cps); n = clamp(n, 0, total);
   let html = '<span class="pr">&gt;</span> ', left = n;
   const wrap = (str, m) => (m ? `<mark class="${m === 'r' ? 'r' : ''}">${esc(str)}</mark>` : esc(str));
@@ -175,7 +225,6 @@ function card(t, { chip, text, cps = 40, size = 36, start = .25 }) {
   setHTML(el.chip, 'chip', chip || '');
   el.txt.style.fontSize = size + 'px'; el.txt.style.lineHeight = size > 30 ? '1.45' : '1.42';
   setHTML(el.txt, 'txt', html);
-  return n >= total;
 }
 function chipHTML(name, meta, thumb) {
   const clip = '<svg class="clip" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9aa4b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>';
@@ -183,15 +232,15 @@ function chipHTML(name, meta, thumb) {
     : '<div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></div>';
   return `<div class="chip">${th}<div><div class="nm">${esc(name)}</div><div class="mt">${esc(meta)}</div></div>${clip}</div>`;
 }
-function cardOp(t, d, out) { const o = Math.min(ramp(t, 0, .3), 1 - ramp(t, out - .3, out)); el.cardwrap.style.opacity = o; el.cardwrap.style.transform = `translateY(${(1 - ease(ramp(t, 0, .4))) * 24}px)`; }
+function cardOp(t, out) { const o = Math.min(ramp(t, 0, .3), 1 - ramp(t, out - .3, out)); el.cardwrap.style.opacity = o; el.cardwrap.style.transform = `translateY(${(1 - ease(ramp(t, 0, .4))) * 24}px)`; }
 function strip(text, op) { if (op <= 0) return; setHTML(el.strip, 'strip', '<span class="pr">&gt;</span>' + esc(text)); el.strip.style.opacity = op; }
 function step(day, n, op) { if (op <= 0) return; setHTML(el.step, 'step', `Day ${day} &nbsp;·&nbsp; prompt <b>${n}</b> of 10`); el.step.style.opacity = op; }
-function cap(html, op, big) { if (op <= 0) return; setHTML(el.cap, 'cap', html); el.cap.className = big ? 'big' : ''; el.cap.style.opacity = op; }
-function verdict(pills, x, y, op, wrapPills) {
-  if (op <= 0) return;
-  setHTML(el.verd, 'verd', pills.map(([k, s]) => `<div class="pill ${k}${wrapPills ? ' w' : ''}"><i></i>${s}</div>`).join(''));
-  el.verd.style.left = x + 'px'; el.verd.style.top = y + 'px'; el.verd.style.opacity = op;
-  el.verd.style.transform = `translateY(${(1 - ease(clamp(op))) * 16}px)`;
+// pills: [kind, text, opacity], stacked from (x, y); width wraps them, else they run on one line
+function verdict(pills, x, y, width) {
+  if (!pills.some((p) => p[2] > 0)) return;
+  setHTML(el.verd, 'verd', pills.map(([k, s]) => `<div class="pill ${k}${width ? ' w' : ''}"${width ? ` style="width:${width}px"` : ''}><i></i>${s}</div>`).join(''));
+  el.verd.style.left = x + 'px'; el.verd.style.top = y + 'px'; el.verd.style.opacity = 1;
+  [...el.verd.children].forEach((c, i) => { const o = clamp(pills[i][2]); c.style.opacity = o; c.style.transform = `translateY(${f1((1 - ease(o)) * 14)}px)`; });
 }
 function title(html, op) { if (op <= 0) return; setHTML(el.title, 'title', html); el.title.style.opacity = op; }
 
@@ -200,7 +249,6 @@ const V = {
   overview: { pos: [10.37, 16.01, 12.54], tgt: [5.89, 3.64, 0], fov: 38 },
   corridor: { pos: [11.45, 2.85, 1.6], tgt: [3.0, 2.85, 1.35], fov: 60 },
   screen:   { pos: [2.9, 5.9, 1.6], tgt: [1.75, 0.3, 1.15], fov: 64, exp: .85 },
-  huddle:   { pos: [8.2, 6.9, 1.55], tgt: [4.8, 4.4, 1.2], fov: 62 },
   gym:      { pos: [11.4, 4.2, 1.62], tgt: [8.7, 6.3, 1.0], fov: 70 },
   kitchen:  { pos: [11.5, 2.95, 1.6], tgt: [9.5, 1.0, 0.85], fov: 66 },
 };
@@ -244,173 +292,397 @@ const ROOMS = [
   ['screen', 'I envision the ops room to have 4 desks along the windows, a tv on one of the walls, and a small meeting table under the tv'],
   ['gym', 'we make the spare a small gym with a simple bench, dumbbell rack, chin up bar, mirror on the wall, water cooler, plant.'],
   ['kitchen', 'I want a small bistro table in the kitchenette'],
-  ['huddle', 'I want to make huddle soundproof as a build note.'],
 ];
 const DBL = '″';
-const CROP = 'cropped to the wing';
 
+// ---------- the landlord's plan, scaled from the scan (prompt 8) ----------
+// Image px of 13-landlord-plan-circled.png. The scan outline is our measured suite, laid on the plan by its walls:
+// the long side 29.60 m = 547 px (18.5 px/m), the short side 7.28 m = 127 px (17.4 px/m): about 18 px/m, 1 px ~ 5.5 cm.
+const PL = {
+  W: 474, H: 574, K1: 6.2, CC: [44, 265], P1: [500, 540],
+  polys: [[[331, 559], [331, 422.2], [337.5, 422.2], [337.5, 329.1], [260.5, 329.1], [260.5, 237.5], [271, 226.4], [331, 226.4], [331, 12], [458, 12], [458, 559]],
+    [[392.3, 476.5], [392.3, 401.9], [458, 401.9], [458, 476.5]], [[331, 90.6], [331, 12], [458, 12], [458, 90.6]],
+    [[392.3, 341.3], [392.3, 286.1], [458, 286.1], [458, 341.3]], [[392.3, 283.4], [392.3, 228.3], [458, 228.3], [458, 283.4]],
+    [[392.3, 225.2], [392.3, 171.5], [458, 171.5], [458, 225.2]], [[392.3, 169.3], [392.3, 93], [458, 93], [458, 169.3]],
+    [[392.3, 399.3], [392.3, 343.5], [458, 343.5], [458, 399.3]]],
+};
+PL.R0 = fitR('plan13', 640, 720, 560, 540);
+PL.R1 = { x: 90, y: 180, w: 860, h: 720 };
+// u = 0: the whole plan; u = 1: pushed in on the circled closet. The closet centre glides to P1 while the scale grows geometrically.
+function planCam(u) {
+  const { R0, R1, W, H, CC, P1 } = PL, k0 = R0.w / W;
+  const r = { x: lerp(R0.x, R1.x, u), y: lerp(R0.y, R1.y, u), w: lerp(R0.w, R1.w, u), h: lerp(R0.h, R1.h, u) };
+  const k = Math.exp(lerp(Math.log(k0), Math.log(PL.K1), u));
+  const p0 = [R0.x + R0.w / 2 + (CC[0] - W / 2) * k0, R0.y + R0.h / 2 + (CC[1] - H / 2) * k0];
+  const p = [lerp(p0[0], P1[0], u), lerp(p0[1], P1[1], u)];
+  const v = { cx: CC[0] - (p[0] - r.x - r.w / 2) / k, cy: CC[1] - (p[1] - r.y - r.h / 2) / k, w: r.w / k };
+  const map = (ix, iy) => [r.x + r.w / 2 + (ix - v.cx) * k, r.y + r.h / 2 + (iy - v.cy) * k];
+  return { r, v, k, map };
+}
+function svgLabel(x, y, text, col, op, { anchor = 'start', size = 24, rot = 0 } = {}) {
+  if (op <= 0) return '';
+  const w = text.length * size * .61 + 24, h = size + 16, x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+  return `<g opacity="${op.toFixed(3)}" transform="rotate(${rot} ${f1(x)} ${f1(y)})"><rect x="${f1(x0)}" y="${f1(y - h / 2)}" width="${f1(w)}" height="${h}" rx="9" fill="rgba(14,17,20,.92)"/>`
+    + `<text x="${f1(x0 + w / 2)}" y="${f1(y + 1)}" fill="${col}" font-family="ui-monospace, Menlo, monospace" font-size="${size}" font-weight="700" text-anchor="middle" dominant-baseline="central">${esc(text)}</text></g>`;
+}
+function svgDim(p, q, col, op, tick = 10) {   // a dimension line with end ticks, square to it
+  if (op <= 0) return '';
+  const dx = q[0] - p[0], dy = q[1] - p[1], h = Math.hypot(dx, dy), nx = -dy / h * tick, ny = dx / h * tick;
+  const L = (a, b) => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;
+  return `<g stroke="${col}" stroke-width="4" stroke-linecap="round" opacity="${op.toFixed(3)}">${L(p, q)}${L([p[0] - nx, p[1] - ny], [p[0] + nx, p[1] + ny])}${L([q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny])}</g>`;
+}
+const crow = (o, k, html, cls = '') => (o <= 0 ? '' : `<div class="crow ${cls}" style="opacity:${o.toFixed(3)};transform:translateY(${f1((1 - ease(o)) * 12)}px)">${k ? `<span class="k">${k}</span>` : ''}${html}</div>`);
 
-// ---------- beats: [duration, draw(localTime, duration)] ----------
-const BEATS = [
-  // title
-  [3.6, (t, d) => {
-    const o = 1 - ramp(t, d - .45, d);
-    el.bgscan.style.opacity = .16 * o * ramp(t, 0, .8);
-    el.bgscan.style.transform = `translate(-50%,-50%) scale(${1.04 + t * .012})`;
-    title(`<img class="wm" src="../logo/wordmark.svg" alt="fitout" style="transform:translateY(${(1 - ease(ramp(t, 0, .7))) * 30}px)">
-      <div class="tl" style="opacity:${ramp(t, .5, 1.1)}">Measured, not imagined.</div>
-      <div class="sm" style="opacity:${ramp(t, 1.1, 1.7)}">Phone scan &rarr; measured plan &rarr; test-fits &rarr; 3D &rarr; will it fit?</div>`, Math.min(ramp(t, 0, .4), o));
-  }],
-  // prompt 1 of 10: finding the file
-  [4.2, (t, d) => {
-    cardOp(t, d, d); card(t, { text: T.p0, cps: 42, size: 40 });
-    step(1, 1, fio(t, d)); cap('This is how it actually went. Real prompts, real sketches.', fio(t - 1.5, d - 1.5));
-  }],
-  // prompt 2: the scan, then the walls Claude found in it
-  [10.4, (t, d) => {
-    const C = 4.4;
-    if (t < C) { cardOp(t, d, C); card(t, { chip: chipHTML('scan.glb', 'Polycam scan, exported as GLB'), text: T.p1, cps: 520, size: 23, start: .5 }); }
+// The landlord's plan, scaled from the scan. a: seconds into the line that explains it, timed to p8a's words
+// (the short cut maps its own line onto the same clock); po: opacity.
+function planScale(a, po) {
+  const { r, v, k, map } = planCam(ease(ramp(a, 11.3, 12.7)));
+  img('plan13', r, v, po, 'Landlord’s plan · low-res PNG', 'grey');
+  FR.plan13.img.style.imageRendering = k > 2.4 ? 'pixelated' : 'auto';
+  // geometry, clipped to the frame
+  let g = '', lab = '';
+  const dp = ramp(a, 4.12, 5.4), gone = 1 - ramp(a, 11.0, 11.5);
+  if (dp > 0) {
+    const fill = (.16 * ramp(a, 5.0, 5.6)).toFixed(3);
+    for (const poly of PL.polys) {
+      const pts = poly.map(([x, y]) => map(x, y).map(f1).join(' '));
+      g += `<path d="M${pts.join(' L')} Z" pathLength="1" fill="rgba(249,115,22,${fill})" stroke="#f97316" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="${(1 - dp).toFixed(3)}" opacity="${gone.toFixed(3)}"/>`;
+    }
+    const lp = map(260.5, 290);
+    lab += svgLabel(lp[0] - 14, lp[1], 'LiDAR scan', '#fb923c', Math.min(ramp(a, 4.6, 5.0), gone), { anchor: 'end' });
+  }
+  const e0 = map(458, 12), e1 = map(458, 559), eo = Math.min(ramp(a, 5.5, 5.9), gone);
+  g += svgDim(e0, e1, '#fde047', eo, 0);
+  lab += svgLabel(e0[0] + 14, (e0[1] + e1[1]) / 2, '29.60 m', '#fde047', eo);
+  const n0 = map(331, 12), n1 = map(458, 12), no = Math.min(ramp(a, 6.9, 7.3), gone);
+  g += svgDim(n0, n1, '#fde047', no, 0);
+  lab += svgLabel((n0[0] + n1[0]) / 2, n0[1] - 24, '7.28 m', '#fde047', no, { anchor: 'middle' });
+  // the closet, once pushed in
+  const co = ramp(a, 12.45, 12.85);
+  const b0 = map(17, 288), b1 = map(71, 288), l0 = map(10, 252), l1 = map(10, 280);
+  g += svgDim(b0, b1, '#fde047', co) + svgDim(l0, l1, '#fde047', co);
+  lab += svgLabel((b0[0] + b1[0]) / 2, b0[1] + 36, '55 px ≈ 3.0 m', '#fde047', co, { anchor: 'middle' });
+  lab += svgLabel(l0[0] - 34, (l0[1] + l1[1]) / 2, '28 px ≈ 1.55 m', '#fde047', co, { anchor: 'middle', rot: -90 });
+  const d0 = map(69, 250), d1 = map(75, 268), dor = ramp(a, 13.4, 13.8);
+  if (dor > 0) g += `<rect x="${f1(d0[0])}" y="${f1(d0[1])}" width="${f1(d1[0] - d0[0])}" height="${f1(d1[1] - d0[1])}" fill="none" stroke="#fde047" stroke-width="4" rx="3" opacity="${dor.toFixed(3)}"/>`;
+  lab += svgLabel(d1[0] + 18, (d0[1] + d1[1]) / 2 - 22, '16 px ≈ 0.9 m', '#fde047', dor);
+  lab += svgLabel(d1[0] + 18, (d0[1] + d1[1]) / 2 + 24, `✓ standard 36${DBL}`, '#4ade80', ramp(a, 16.1, 16.5));
+  const clip = `<clipPath id="pc"><rect x="${f1(r.x)}" y="${f1(r.y)}" width="${f1(r.w)}" height="${f1(r.h)}" rx="16"/></clipPath>`;
+  el.ov.innerHTML = `<defs>${clip}</defs><g clip-path="url(#pc)">${g}</g>${lab}`;
+  el.ov.style.opacity = po;
+  setHTML(el.calc, 'calc',
+    crow(ramp(a, 5.6, 6.0), 'Long wall · scan vs plan', '29.60 m ↔ 547 px = <b>18.5 px/m</b>')
+    + crow(ramp(a, 7.0, 7.4), 'Short wall · scan vs plan', '7.28 m ↔ 127 px = <b>17.4 px/m</b>')
+    + crow(ramp(a, 8.9, 9.3), '', '≈ 18 px per metre<small>so 1 px ≈ 5.5 cm</small>', 'big')
+    + crow(ramp(a, 11.6, 12.0), 'The circled closet', '≈ 55 × 28 px → <b>≈ 3.0 × 1.55 m</b>')
+    + crow(ramp(a, 13.45, 13.85), 'Its doorway', `≈ 16 px → <b>≈ 0.9 m</b><span class="ok" style="opacity:${ramp(a, 16.1, 16.5).toFixed(3)}"> = a standard 36${DBL} door ✓</span>`));
+  el.calc.style.opacity = po;
+}
+
+// ---------- beats: {id, d, vo: [[narration line, start in the beat]], draw(localTime, duration)} ----------
+const B = [];
+
+// title
+B.push({ id: 'title', d: 5.6, vo: [['title', .5]], draw(t, d) {
+  const o = 1 - ramp(t, d - .45, d);
+  el.bgscan.style.opacity = .16 * o * ramp(t, 0, .8);
+  el.bgscan.style.transform = `translate(-50%,-50%) scale(${1.04 + t * .012})`;
+  title(`<img class="wm" src="../logo/wordmark.svg" alt="fitout" style="transform:translateY(${f1((1 - ease(ramp(t, 0, .7))) * 30)}px)">
+    <div class="tl" style="opacity:${ramp(t, 2.25, 2.7)}">Measured, not imagined.</div>
+    <div class="sm" style="opacity:${ramp(t, 3.3, 3.8)}">Phone scan &rarr; measured plan &rarr; test-fits &rarr; 3D &rarr; will it fit?</div>`, Math.min(ramp(t, 0, .4), o));
+} });
+
+// prompt 1: finding the file, and the scan itself
+(() => {
+  const K = { text: T.p0, cps: 40, size: 40, start: .3 }, C = cardEnd(K), off = C - 2.96;
+  B.push({ id: 'prompt1', d: Math.max(C + 3.2, off + VO_END.p1 + 1.2), vo: [['p1', off]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
+    step(1, 1, fio(t, d));
+    const u = t - C, out = 1 - ramp(t, d - .4, d);
+    img('scan', fitR('scan', 1500, 700, 960, 535), fullV('scan', lerp(1, 1.05, ramp(u, 0, d - C))), Math.min(ramp(u, 0, .4), out), 'Free phone scan · Polycam · GLB', 'grey');
+  } });
+})();
+
+// prompt 2: walls found, measured, then test-fit A
+(() => {
+  const K = { chip: chipHTML('scan.glb', 'Polycam scan, exported as GLB'), text: T.p1, cps: 260, size: 22, start: .4 }, C = cardEnd(K), off = C - 3.6;
+  B.push({ id: 'prompt2', d: off + VO_END.p2 + 2.4, vo: [['p2', off]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
     step(1, 2, fio(t, d));
-    const u = t - C, sw = 1.9, sm = 3.6, R = fitR('scan', 1500, 790, 960, 520), out = 1 - ramp(t, d - .35, d);
-    const v = fullV('scan', lerp(1, 1.06, ramp(u, 0, sm + .5))), so = Math.min(out, 1 - ramp(u, sm + .2, sm + .7));
-    img('scan', R, v, Math.min(ramp(u, 0, .4), so), sw > u ? 'Free Polycam app · GLB' : '', 'grey');
-    img('walls', R, v, Math.min(ramp(u, sw, sw + .5), so), 'Walls found in the scan', 'red');
-    img('meas', fitR('meas', 1400, 790, 960, 525), fullV('meas', lerp(1, 1.03, ramp(u, sm, d - C))), Math.min(ramp(u, sm, sm + .5), out), 'Measured plan · the wing', 'blue');
+    const u = t - C, a = t - off, out = 1 - ramp(t, d - .4, d), R = fitR('scan', 1500, 700, 960, 535), M = fitR('meas', 1100, 700, 960, 535);
+    const v = fullV('scan', lerp(1, 1.05, ramp(u, 0, 3))), so = 1 - ramp(a, 5.8, 6.3);
+    img('scan', R, v, Math.min(ramp(u, 0, .4), so), a < 3.9 ? 'The scan' : '', 'grey');
+    img('walls', R, v, Math.min(ramp(a, 3.9, 4.4), so), 'Walls found in the scan', 'red');
+    img('meas', M, fullV('meas'), Math.min(ramp(a, 5.8, 6.3), 1 - ramp(a, 8.0, 8.5)), 'Measured plan · ±0.1 m', 'blue');
+    img('fitA', M, fullV('fitA', lerp(1, 1.03, ramp(a, 8.0, d - off))), Math.min(ramp(a, 8.0, 8.5), out), 'Test-fit A', 'blue');
     strip('I want you to generate a top view floor plan out of this', fio(u, d - C));
-    cap(u < sw + .3 ? 'Free Polycam app &rarr; export GLB &rarr; hand it to Claude' : 'Every wall measured, to about <em>±0.1 m</em>', fio(u, d - C));
-  }],
-  // prompt 3: the napkin sketch, back as a test-fit
-  [7.4, (t, d) => {
-    const C = 2.4;
-    if (t < C) { cardOp(t, d, C); card(t, { chip: chipHTML('markup.pdf', 'the plan, printed and scribbled on', 'nap'), text: T.p2, cps: 40, size: 40, start: .45 }); }
+  } });
+})();
+
+// prompt 3: the napkin sketch, checked to scale; its boardroom is the north one (H)
+(() => {
+  const K = { chip: chipHTML('markup.pdf', 'the measured plan, drawn over', 'nap'), text: T.p2, cps: 40, size: 40, start: .45 }, C = cardEnd(K), off = C - 2.6;
+  B.push({ id: 'prompt3', d: off + VO_END.p3 + 2.0, vo: [['p3', off]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
     step(1, 3, fio(t, d));
-    const u = t - C, out = 1 - ramp(t, d - .35, d), z = lerp(1, 1.03, ramp(u, 0, d - C));
-    img('nap', fitR('nap', 720, 760, 520, 575), fullV('nap', z), Math.min(ramp(u, 0, .35), out), 'Napkin sketch', 'red');
-    img('fitA', fitR('fitA', 900, 760, 1390, 575), fullV('fitA', z), Math.min(ramp(u, .9, 1.5), out), 'Test-fit, to scale', 'blue');
+    const u = t - C, a = t - off, out = 1 - ramp(t, d - .4, d), z = lerp(1, 1.03, ramp(u, 0, d - C));
+    // Test-fit A came BEFORE the sketch, so it can't be shown as the sketch's result; prompt 2 already shows it.
+    // The sketch's boardroom is room H, the north one at the far end, so both ends of the one sketch are on screen.
+    img('nap', fitR('nap', 674, 690, 440, 540), fullV('nap', z), Math.min(ramp(u, 0, .4), out), 'Our napkin sketch', 'red');
+    img('nbr', fitR('nbr', 414, 690, 1018, 540), fullV('nbr', z), Math.min(ramp(u, .3, .7), out), 'Same sketch: the north boardroom', 'red');
+    verdict([['g', 'It works, and beats<br>test-fit A on most counts', Math.min(ramp(a, 4.5, 4.9), out)],
+             ['a', 'Boardroom: 16 at the table', Math.min(ramp(a, 6.9, 7.3), out)]], 1300, 440, 520);
     strip('I was thinking more like this. Does it work?', fio(u, d - C));
-    cap('Scribble on the plan. Claude redraws it to scale.', fio(u, d - C));
-  }],
-  // prompt 4: cheap cheap, and what that means in walls
-  [7.0, (t, d) => {
-    const C = 3.9;
-    if (t < C) { cardOp(t, d, C); card(t, { text: T.p3, cps: 64, size: 34, start: .3 }); }
+  } });
+})();
+
+// prompt 4: keep the boardroom as built, keep everything, cheap
+(() => {
+  const K = { text: T.p3, cps: 64, size: 34, start: .3 }, C = cardEnd(K), off = C - 3.4;
+  B.push({ id: 'prompt4', d: off + VO_END.p4 + 1.8, vo: [['p4', off]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
     step(1, 4, fio(t, d));
-    const u = t - C, out = 1 - ramp(t, d - .35, d);
-    const z = lerp(1, 1.03, ramp(u, 0, d - C));
-    img('fitA', fitR('fitA', 820, 770, 520, 540), fullV('fitA', z), Math.min(ramp(u, 0, .35), out) * lerp(1, .55, ramp(u, .7, 1.2)), 'Before', 'grey');
-    img('fitB', fitR('fitB', 820, 770, 1400, 540), fullV('fitB', z), Math.min(ramp(u, .5, 1.0), out), 'Cheap: keep what’s built', 'blue');
+    const u = t - C, a = t - off, out = 1 - ramp(t, d - .4, d), sl = ease(ramp(a, 6.5, 7.3));
+    img('board', fitR('board', 420, 690, lerp(760, 300, sl), 540), fullV('board'), Math.min(ramp(u, 0, .4), out), 'The north boardroom · kept as built', 'blue');
+    img('fitB', fitR('fitB', 760, 700, 960, 540), fullV('fitB', lerp(1, 1.03, ramp(a, 6.7, d - off))), Math.min(ramp(a, 6.7, 7.2), out), 'Test-fit B · cheap: keep what’s built', 'blue');
+    if (a < 6.85) verdict([['g', 'Kept as built · 4.25 m', Math.min(ramp(a, 3.5, 3.9), 1 - ramp(a, 6.5, 6.85))],
+                           ['g', '16 at the table + 4 on the wall = 20', Math.min(ramp(a, 4.0, 4.4), 1 - ramp(a, 6.5, 6.85))]], 1010, 420);
+    else verdict([['g', 'Every existing room kept', Math.min(ramp(a, 7.0, 7.4), out)],
+                  ['g', 'New walls only where needed', Math.min(ramp(a, 9.3, 9.7), out)]], 1380, 420, 480);
     strip('The goal is not to rebuild existing rooms. cheap cheap!', fio(u, d - C));
-    cap('The brief sticks: rooms move into the walls already there.', fio(u, d - C));
-  }],
-  // prompt 5: pink and green pen
-  [6.6, (t, d) => {
-    const C = 2.0;
-    if (t < C) { cardOp(t, d, C); card(t, { chip: chipHTML('markup.pdf', 'second markup, pink, green and blue pen · plan blurred: it’s our whole floor', 'pen'), text: T.p4, cps: 34, size: 40, start: .35 }); }
+  } });
+})();
+
+// prompt 5: the real pen markup
+(() => {
+  const K = { chip: chipHTML('markup.pdf', 'second markup · pink, green and blue pen', 'pen'), text: T.p4, cps: 34, size: 40, start: .35 }, C = cardEnd(K), off = C - 2.0;
+  B.push({ id: 'prompt5', d: C + 4.6, vo: [['p5', off]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
     step(1, 5, fio(t, d));
-    const u = t - C, out = 1 - ramp(t, d - .35, d), z = lerp(1, 1.03, ramp(u, 0, d - C));
-    img('pen', fitR('pen', 1560, 790, 960, 525), fullV('pen', lerp(1, 1.06, ramp(u, 0, d - C))), Math.min(ramp(u, 0, .35), out), 'The real page · plan blurred', 'red');
+    const u = t - C, out = 1 - ramp(t, d - .4, d);
+    img('pen', fitR('pen', 1560, 700, 960, 535), fullV('pen', lerp(1, 1.06, ramp(u, 0, d - C))), Math.min(ramp(u, 0, .4), out), 'The real markup', 'red');
     strip('can you make sense of this?', fio(u, d - C));
-    cap('Messy pen is fine.', fio(u, d - C));
-  }],
-  // prompt 6: red and blue, then 3D
-  [7.6, (t, d) => {
-    const C = 3.3;
-    if (t < C) { cardOp(t, d, C); card(t, { chip: chipHTML('[image]', 'a phone photo of the screen · ' + CROP, 'rb'), text: T.p5, cps: 48, size: 38, start: .35 }); }
+  } });
+})();
+
+// prompt 6: red and blue, and the final test-fit
+(() => {
+  const K = { chip: chipHTML('[image]', 'a phone photo of the screen · cropped to the wing', 'rb'), text: T.p5, cps: 48, size: 38, start: .35 }, C = cardEnd(K), off = C - 1.6;
+  B.push({ id: 'prompt6', d: off + VO_END.p6 + 1.7, vo: [['p6', off]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
     step(1, 6, fio(t, d));
-    const u = t - C, out = 1 - ramp(t, d - .45, d), z = lerp(1, 1.03, ramp(u, 0, d - C));
-    img('rb', fitR('rb', 820, 700, 520, 540), fullV('rb', z), Math.min(ramp(u, 0, .35), out), 'Red: delete wall · Blue: door', 'red');
-    img('fitF', fitR('fitF', 820, 770, 1400, 540), fullV('fitF', z), Math.min(ramp(u, .9, 1.5), out), 'Built from it', 'blue');
+    const u = t - C, a = t - off, out = 1 - ramp(t, d - .4, d), z = lerp(1, 1.03, ramp(u, 0, d - C));
+    img('rb', fitR('rb', 820, 690, 500, 540), fullV('rb', z), Math.min(ramp(u, 0, .4), out), 'Red: delete wall · Blue: door', 'red');
+    img('fitF', fitR('fitF', 840, 700, 1400, 540), fullV('fitF', z), Math.min(ramp(a, 3.0, 3.5), out), 'Test-fit B, final', 'blue');
     strip('red lines is delete wall. blue is door.', fio(u, d - C));
-    cap('Settled. Now render it in 3D.', fio(u, d - C));
-  }],
-  // 3D: overview, then walk the corridor
-  [8.2, (t, d) => {
-    const A = 5.0;
-    step(1, 6, fio(t, d));
-    if (t < A) three(orbit(V.overview, -9, 7, 1.06, .9, ease(ramp(t, 0, A))), Math.min(ramp(t, 0, .5), 1 - ramp(t, A - .3, A)), { ceil: false, labels: true });
-    else three(dolly(V.corridor, 1.2, 4, ramp(t, A, d)), Math.min(ramp(t, A, A + .3), 1 - ramp(t, d - .3, d)), { ceil: true, labels: false });
-    verdict([['g', 'Keeps 49.3 m of existing wall'], ['a', 'Builds 11.0 m new: 21 sheets of drywall'], ['r', 'Removes 4.3 m']], 1290, 300, Math.min(ramp(t, 1.4, 1.9), 1 - ramp(t, A - .5, A - .1)), true);
-    strip('can you render this out in 3d now?', fio(t, d));
-    cap(t < A ? 'One HTML file, a DXF and a takeoff. Opens offline.' : 'Walk it at eye height.', t < A ? fio(t, A) : fio(t - A, d - A));
-  }],
-  // prompt 7: furnish it
-  [10.8, (t, d) => {
-    const n = ROOMS.length, s = d / n, i = Math.min(n - 1, Math.floor(t / s)), u = t - i * s;
-    const [vk, quote] = ROOMS[i];
-    step(1, 7, fio(t, d));
-    three(dolly(V[vk], .4, 5, u / s), Math.min(ramp(u, 0, .28), 1 - ramp(u, s - .28, s)), { ceil: true, labels: false });
-    strip(quote, Math.min(ramp(u, .1, .45), 1 - ramp(u, s - .3, s)));
-    cap('Then furnish it in plain English.', fio(t, d));
-  }],
-  // Day 2 card
-  [2.6, (t, d) => {
-    title(`<div class="kick">Day 2</div><div class="big2">Will it fit?</div>
-      <div class="sm">A stacked washer-dryer and a shower, in a room down the hall.</div>`, fio(t, d, .4, .4));
-  }],
-  // prompt 8: the circled room
-  [9.0, (t, d) => {
-    const C = 3.8;
-    if (t < C) { cardOp(t, d, C); card(t, { chip: chipHTML('drawing.png', 'one room circled · kept private: it names the building'), text: T.p7, cps: 82, size: 32, start: .4 }); }
+  } });
+})();
+
+// 3D: overview, then walk the corridor
+B.push({ id: '3d', d: 14.4, vo: [['3d', .5]], draw(t, d) {
+  const A = 10.4, a = t - .5, po = 1 - ramp(t, A - .6, A - .2);
+  step(1, 6, fio(t, d));
+  if (t < A) three(orbit(V.overview, -14, 8, 1.08, .9, ease(ramp(t, 0, A))), Math.min(ramp(t, 0, .5), 1 - ramp(t, A - .3, A)), { ceil: false, labels: false });
+  else three(dolly(V.corridor, 1.4, 4, ramp(t, A, d)), Math.min(ramp(t, A, A + .3), 1 - ramp(t, d - .4, d)), { ceil: true, labels: false });
+  verdict([['g', 'Keeps 49.3 m of existing wall', Math.min(ramp(a, 3.1, 3.5), po)],
+           ['a', 'Builds 11.0 m of new wall', Math.min(ramp(a, 5.6, 6.0), po)],
+           ['r', 'Removes 4.3 m', Math.min(ramp(a, 6.2, 6.6), po)],
+           ['g', 'Materials list: 21 sheets of drywall', Math.min(ramp(a, 7.3, 7.7), po)]], 1290, 300);
+  strip('can you render this out in 3d now?', fio(t, d));
+} });
+
+// prompt 7: furnish it, one room at a time
+B.push({ id: 'rooms', d: 13.2, vo: [['p7', .4]], draw(t, d) {
+  const n = ROOMS.length, s = d / n, i = Math.min(n - 1, Math.floor(t / s)), u = t - i * s;
+  const [vk, quote] = ROOMS[i];
+  step(1, 7, fio(t, d));
+  three(dolly(V[vk], .4, 5, u / s), Math.min(ramp(u, 0, .3), 1 - ramp(u, s - .3, s)), { ceil: true, labels: false });
+  strip(quote, Math.min(ramp(u, .1, .45), 1 - ramp(u, s - .3, s)));
+} });
+
+// Day 2 card
+B.push({ id: 'day2', d: 6.6, vo: [['day2', .5]], draw(t, d) {
+  title('<div class="kick">Day 2</div><div class="big2">Will it fit?</div>', fio(t, d, .4, .5));
+} });
+
+// prompt 8: the landlord's plan, scaled from the scan, then the answer
+(() => {
+  const K = { chip: chipHTML('landlord-plan.png', 'the landlord’s plan, one room circled', 'plan13'), text: T.p7, cps: 82, size: 32, start: .4 };
+  const C = cardEnd(K), off = C + .2 - 4.12, off2 = off + VO_END.p8a + .5;
+  B.push({ id: 'prompt8', d: off2 + VO_END.p8b + 2.0, vo: [['p8a', off], ['p8b', off2]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
     step(2, 8, fio(t, d));
-    const u = t - C, out = 1 - ramp(t, d - .35, d), R = fitR('wf1', 1300, 690, 960, 460);
-    img('wf1', R, fullV('wf1', lerp(1, 1.03, ramp(u, 0, d - C))), Math.min(ramp(u, 0, .35), out), 'Scaled from the drawing', 'blue');
-    verdict([['a', `24${DBL} compact stack + 36${DBL} shower: fits, if the boxed fixture stays`], ['r', `Full-size 27${DBL} stack: no`]], R.x, 845, Math.min(ramp(u, .9, 1.4), out));
-    strip('do the math from our space drawing to figure out how big it is', fio(u, d - C));
-  }],
-  // prompt 9: custom shower
-  [6.6, (t, d) => {
-    const C = 3.3;
-    if (t < C) { cardOp(t, d, C); card(t, { text: T.p8, cps: 62, size: 36, start: .3 }); }
+    const a = t - off, b = t - off2, out = 1 - ramp(t, d - .4, d);
+    const po = Math.min(ramp(t, C, C + .4), 1 - ramp(t, off2 - .4, off2));
+    if (po > 0) planScale(a, po);
+    if (b > -.5) {
+      img('wf1', fitR('wf1', 1000, 660, 640, 530), fullV('wf1', lerp(1, 1.03, ramp(b, 0, d - off2))), Math.min(ramp(b, -.1, .3), out), 'Scaled from the landlord’s plan', 'blue');
+      verdict([['a', `24${DBL} compact stack + 36${DBL} shower:<br>fits, with the fixture box left in place`, Math.min(ramp(b, .6, 1.0), out)],
+               ['r', `Full-size 27${DBL} stack: no`, Math.min(ramp(b, 3.9, 4.3), out)]], 1190, 380, 600);
+    }
+    strip('do the math from our space drawing to figure out how big it is', fio(t - C, d - C));
+  } });
+})();
+
+// prompt 9: a custom shower along the back wall
+(() => {
+  const K = { text: T.p8, cps: 62, size: 36, start: .3 }, C = cardEnd(K), off = C - 2.5;
+  B.push({ id: 'prompt9', d: off + VO_END.p9 + 1.8, vo: [['p9', off]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
     step(2, 9, fio(t, d));
-    const u = t - C, out = 1 - ramp(t, d - .35, d);
-    img('wf2', { x: 430, y: 134, w: 1060, h: 711 }, { cx: 470, cy: 300, w: lerp(940, 900, ramp(u, 0, d - C)) }, Math.min(ramp(u, 0, .35), out), 'Full-size stack, shower along the back wall', 'blue');
-    verdict([['a', 'Tight: needs 1.44 m, the plan shows about 1.4 m']], 390, 895, Math.min(ramp(u, .9, 1.4), out));
+    const u = t - C, a = t - off, out = 1 - ramp(t, d - .4, d);
+    img('wf2', fitR('wf1', 1000, 660, 640, 530), fullV('wf2', lerp(1, 1.03, ramp(u, 0, d - C))), Math.min(ramp(u, 0, .4), out), 'Full-size stack, shower along the back wall', 'blue');
+    verdict([['a', 'Tight: needs 1.44 m, the plan shows about 1.4 m', Math.min(ramp(a, 3.5, 3.9), out)]], 1190, 420, 600);
     strip('it can go along the back wall so the washer dryer can be a full size stack', fio(u, d - C));
-  }],
-  // prompt 10: steal from the janitor closet
-  [9.6, (t, d) => {
-    const C = 3.2;
-    if (t < C) { cardOp(t, d, C); card(t, { chip: chipHTML('[image]', 'boxes drawn on the same drawing · kept private'), text: T.p9, cps: 64, size: 36, start: .35 }); }
+  } });
+})();
+
+// prompt 10: steal from the janitor closet
+(() => {
+  const K = { chip: chipHTML('[image]', 'boxes drawn on the landlord’s plan', 'box14'), text: T.p9, cps: 64, size: 36, start: .35 }, C = cardEnd(K), off = C + .5 - 3.58;
+  B.push({ id: 'prompt10', d: off + VO_END.p10 + 1.8, vo: [['p10', off]], draw(t, d) {
+    if (t < C) { cardOp(t, C); card(t, K); }
     step(2, 10, fio(t, d));
-    const u = t - C, out = 1 - ramp(t, d - .4, d), dim = Math.min(out, 1 - .8 * ramp(u, 3.9, 4.4));
-    img('jan', fitR('jan', 900, 850, 660, 545), fullV('jan'), Math.min(ramp(u, 0, .35), dim), 'Janitor-closet option', 'blue');
-    verdict([['g', `Full-size 27${DBL} stack fits`], ['a', `Only through a new door 32${DBL} or wider`], ['a', 'Shower about 1.45 × 0.76 m, on a custom base']], 1150, 330, Math.min(ramp(u, .9, 1.4), 1 - ramp(u, 3.9, 4.3)), true);
-    strip('steal a bit of space from the adjacent closet?', Math.min(ramp(u, 0, .35), 1 - ramp(u, 3.9, 4.3)));
-    cap('<em>±0.1 m</em>. Tape-measure before you buy anything.', Math.min(ramp(u, 4.2, 4.7), out), true);
-  }],
-  // close
-  [7.0, (t, d) => {
-    const o = Math.min(ramp(t, 0, .6), 1 - ramp(t, d - .6, d));
-    three(orbit(V.overview, 10, 22, .95, .88, t / d), o, { ceil: false, labels: false });
-    el.shade.style.opacity = .7 * o;
-    title(`<img class="wm" src="../logo/wordmark.svg" alt="fitout">
-      <div class="tl" style="opacity:${ramp(t, .3, .9)}">Measured, not imagined.</div>
-      <div class="sm" style="opacity:${ramp(t, .9, 1.5)}">Free and open source · MIT · a Claude Code plugin</div>
-      ${REPO ? `<div class="url" style="opacity:${ramp(t, 1.3, 1.9)}">${esc(REPO)}</div>` : ''}
-      <div class="sm" style="opacity:${ramp(t, 1.8, 2.4)};font-size:26px">Two days, ten prompts, one phone scan. Plus a few “continue”s.</div>
-      <div class="by" style="opacity:${ramp(t, 2.3, 2.9)}">by <img src="xa-mark-white.png" alt="XA Security"></div>`, o);
-  }],
-];
-const STARTS = []; let acc = 0; for (const [d] of BEATS) { STARTS.push(acc); acc += d; }
+    const u = t - C, a = t - off, out = 1 - ramp(t, d - .4, d);
+    img('box14', fitR('box14', 420, 620, 300, 520), fullV('box14'), Math.min(ramp(u, 0, .4), out), 'Our boxes, on the landlord’s plan', 'grey');
+    img('jan', fitR('jan', 680, 680, 880, 520), fullV('jan', lerp(1, 1.02, ramp(u, 0, d - C))), Math.min(ramp(u, .4, .8), out), 'Janitor-closet option', 'blue');
+    verdict([['g', `Full-size 27${DBL} stack fits`, Math.min(ramp(a, 3.6, 4.0), out)],
+             ['a', `Needs a new door<br>at least 32${DBL} wide`, Math.min(ramp(a, 5.5, 5.9), out)],
+             ['a', 'Shower about 1.45 × 0.76 m<br>on a custom base', Math.min(ramp(a, 7.6, 8.0), out)],
+             ['a', 'Every answer ±10 cm:<br>tape-measure before you buy', Math.min(ramp(a, 9.3, 9.7), out)]], 1250, 250, 560);
+    strip('steal a bit of space from the adjacent closet?', fio(u, d - C));
+  } });
+})();
+
+// close
+B.push({ id: 'close', d: 10.0, vo: [['close', .6]], draw(t, d) {
+  const o = Math.min(ramp(t, 0, .6), 1 - ramp(t, d - .8, d));
+  three(orbit(V.overview, 10, 24, .95, .86, t / d), o, { ceil: false, labels: false });
+  el.shade.style.opacity = .85 * o;
+  title(`<img class="wm" src="../logo/wordmark.svg" alt="fitout">
+    <div class="tl" style="opacity:${ramp(t, .55, 1.0)}">Two days. Ten prompts. One phone scan.</div>
+    <div class="sm" style="opacity:${ramp(t, 4.5, 4.9)}">Free and open source · MIT<span style="opacity:${ramp(t, 6.5, 6.9)}"> · a Claude Code plugin</span></div>
+    ${REPO ? `<div class="url" style="opacity:${ramp(t, 7.2, 7.6)}">${esc(REPO)}</div>` : ''}
+    <div class="by" style="opacity:${ramp(t, 7.7, 8.1)}">by <img src="xa-mark-white.png" alt="XA Security"></div>`, o);
+} });
+
+// ---------- the short cut (?cut=short): the same story in about a minute and a half, no typing cards ----------
+const SHORT = Q.get('cut') === 'short';
+if (SHORT) {
+  const pick = (id) => B.find((b) => b.id === id);
+  const S = [pick('title')];
+  // prompt 2: the scan, its walls, the measured plan, test-fit A
+  S.push({ id: 's-plan', d: 11.6, vo: [['s2', .4]], draw(t, d) {
+    step(1, 2, fio(t, d));
+    const a = t - .4, out = 1 - ramp(t, d - .4, d), R = fitR('scan', 1500, 700, 960, 535), M = fitR('meas', 1100, 700, 960, 535);
+    const v = fullV('scan', lerp(1, 1.05, ramp(t, 0, 6))), so = 1 - ramp(a, 6.9, 7.3);
+    img('scan', R, v, Math.min(ramp(t, 0, .4), so), a < 5.6 ? 'Free phone scan · Polycam · GLB' : '', 'grey');
+    img('walls', R, v, Math.min(ramp(a, 5.6, 6.0), so), 'Walls found in the scan', 'red');
+    img('meas', M, fullV('meas'), Math.min(ramp(a, 6.9, 7.3), 1 - ramp(a, 8.0, 8.4)), 'Measured plan · ±0.1 m', 'blue');
+    img('fitA', M, fullV('fitA', lerp(1, 1.03, ramp(a, 8.0, d))), Math.min(ramp(a, 8.0, 8.4), out), 'Test-fit A', 'blue');
+    strip('I want you to generate a top view floor plan out of this', fio(t, d));
+  } });
+  // prompt 5: the pen markup
+  S.push({ id: 's-pen', d: 6.2, vo: [['p5', .4]], draw(t, d) {
+    step(1, 5, fio(t, d));
+    img('pen', fitR('pen', 1560, 700, 960, 535), fullV('pen', lerp(1, 1.06, ramp(t, 0, d))), fio(t, d, .4, .4), 'The real markup', 'red');
+    strip('can you make sense of this?', fio(t, d));
+  } });
+  // prompt 6: red and blue, and the final test-fit
+  S.push({ id: 's-redblue', d: 7.8, vo: [['p6', .4]], draw(t, d) {
+    step(1, 6, fio(t, d));
+    const a = t - .4, out = 1 - ramp(t, d - .4, d), z = lerp(1, 1.03, ramp(t, 0, d));
+    img('rb', fitR('rb', 820, 690, 500, 540), fullV('rb', z), Math.min(ramp(t, 0, .4), out), 'Red: delete wall · Blue: door', 'red');
+    img('fitF', fitR('fitF', 840, 700, 1400, 540), fullV('fitF', z), Math.min(ramp(a, 2.4, 2.9), out), 'Test-fit B, final', 'blue');
+    strip('red lines is delete wall. blue is door.', fio(t, d));
+  } });
+  S.push(pick('3d'), pick('day2'));
+  // prompt 8: the scale, on s8a's clock. W8 maps the short line's word times onto p8a's, which planScale is timed to.
+  const W8 = [[0, 0], [3.06, 3.72], [5.0, 6.3], [7.7, 8.53], [10.12, 10.89], [12.14, 13.06], [14.2, 16.0], [15.1, 17.36]];
+  const warp = (x) => {
+    for (let i = 1; i < W8.length; i++) if (x <= W8[i][0]) return lerp(W8[i - 1][1], W8[i][1], (x - W8[i - 1][0]) / (W8[i][0] - W8[i - 1][0]));
+    return x - W8[W8.length - 1][0] + W8[W8.length - 1][1];
+  };
+  const E8 = .4 + VO_END.s8a + .5;
+  S.push({ id: 's-scale', d: E8 + 3.4, vo: [['s8a', .4]], draw(t, d) {
+    step(2, 8, fio(t, d));
+    const a = t - .4, b = t - E8, out = 1 - ramp(t, d - .4, d);
+    const po = Math.min(ramp(t, 0, .4), 1 - ramp(t, E8 - .4, E8));
+    if (po > 0) planScale(a < 0 ? a : warp(a), po);
+    if (b > -.5) {
+      img('wf1', fitR('wf1', 1000, 660, 640, 530), fullV('wf1', lerp(1, 1.03, ramp(b, 0, d - E8))), Math.min(ramp(b, -.1, .3), out), 'Scaled from the landlord’s plan', 'blue');
+      verdict([['a', `24${DBL} compact stack + 36${DBL} shower:<br>fits`, Math.min(ramp(b, .5, .9), out)],
+               ['r', `Full-size 27${DBL} stack: no`, Math.min(ramp(b, 1.4, 1.8), out)]], 1190, 400, 600);
+    }
+    strip('do the math from our space drawing to figure out how big it is', fio(t, d));
+  } });
+  // prompt 10: steal from the janitor closet
+  S.push({ id: 's-closet', d: 13.4, vo: [['s10', .4]], draw(t, d) {
+    step(2, 10, fio(t, d));
+    const a = t - .4, out = 1 - ramp(t, d - .4, d);
+    img('box14', fitR('box14', 420, 620, 300, 520), fullV('box14'), Math.min(ramp(t, 0, .4), out), 'Our boxes, on the landlord’s plan', 'grey');
+    img('jan', fitR('jan', 680, 680, 880, 520), fullV('jan', lerp(1, 1.02, ramp(t, 0, d))), Math.min(ramp(t, .4, .8), out), 'Janitor-closet option', 'blue');
+    verdict([['g', `Full-size 27${DBL} stack fits`, Math.min(ramp(a, 4.4, 4.8), out)],
+             ['a', `Needs a new door<br>at least 32${DBL} wide`, Math.min(ramp(a, 5.6, 6.0), out)],
+             ['a', 'Shower about 1.45 × 0.76 m<br>on a custom base', Math.min(ramp(a, 6.2, 6.6), out)],
+             ['a', 'Every answer ±10 cm:<br>tape-measure before you buy', Math.min(ramp(a, 7.0, 7.4), out)]], 1250, 250, 560);
+    strip('steal a bit of space from the adjacent closet?', fio(t, d));
+  } });
+  S.push(pick('close'));
+  B.splice(0, B.length, ...S);
+}
+
+// ---------- the timeline ----------
+const STARTS = [], VO_SCHEDULE = [];
+let acc = 0;
+for (const b of B) {
+  STARTS.push(acc);
+  for (const [k, off] of b.vo || []) {
+    VO_SCHEDULE.push([k, +(acc + off).toFixed(3)]);
+    if (off < 0 || off + VO_END[k] + .9 > b.d) console.warn(`narration ${k} does not fit beat ${b.id}`);
+  }
+  acc += b.d;
+}
 const DURATION = acc;
+const at = (id) => STARTS[B.findIndex((b) => b.id === id)];
+window.REEL_DURATION = DURATION;
+window.VO_SCHEDULE = VO_SCHEDULE;
+window.REEL_BEATS = B.map((b, i) => ({ id: b.id, start: +STARTS[i].toFixed(3), d: +b.d.toFixed(3) }));
+// where music.py changes section
+window.REEL_CUES = SHORT
+  ? { KICK_IN: at('s-plan'), HATS_IN: at('s-pen'), LIFT_IN: at('3d'), BREAK_IN: at('day2'), DAY2_IN: at('s-scale'), CLOSE_IN: at('close') }
+  : { KICK_IN: at('prompt1'), HATS_IN: at('prompt3'), LIFT_IN: at('3d'), BREAK_IN: at('day2'), DAY2_IN: at('prompt8'), CLOSE_IN: at('close') };
+
+function subtitle(t) {
+  for (const [k, g] of VO_SCHEDULE) {
+    const s = SUBS[k], a = t - g, end = VO_END[k] + .4;
+    if (!s || a < 0 || a >= end) continue;
+    let i = -1; for (let j = 0; j < s.length; j++) if (a >= s[j][0]) i = j;
+    if (i < 0) continue;
+    setHTML(el.sub, 'sub', esc(s[i][1]));
+    el.sub.style.opacity = Math.min(ramp(a, 0, .12), 1 - ramp(a, end - .15, end));
+    return;
+  }
+}
 
 // ---------- seek ----------
 let lastCam = '';
 async function seek(t) {
   Z = 0; cam = null;
-  for (const k in FR) FR[k].f.style.opacity = 0;
-  for (const n of [el.three, el.shade, el.cardwrap, el.strip, el.step, el.cap, el.title, el.verd, el.bgscan]) n.style.opacity = 0;
-  for (let i = 0; i < BEATS.length; i++) {
-    const s = STARTS[i], d = BEATS[i][0];
-    if (t >= s && t < s + d) BEATS[i][1](t - s, d);
+  for (const k in FR) { FR[k].f.style.opacity = 0; FR[k].tab.style.opacity = 0; }
+  for (const n of [el.three, el.shade, el.cardwrap, el.strip, el.step, el.title, el.verd, el.bgscan, el.ov, el.calc, el.sub]) n.style.opacity = 0;
+  for (let i = 0; i < B.length; i++) {
+    const s = STARTS[i], d = B[i].d;
+    if (t >= s && t < s + d) B[i].draw(t - s, d);
   }
+  subtitle(t);
   if (cam) {
     const w = el.three.contentWindow, key = JSON.stringify(cam);
     if (key !== lastCam) { lastCam = key; w.setCam(cam.pos, cam.tgt, cam.fov, { exp: cam.exp ?? 1, ceil: cam.ceil, labels: cam.labels }); }
   }
   await new Promise((r) => requestAnimationFrame(() => r()));
 }
-window.seek = seek; window.REEL_DURATION = DURATION;
+window.seek = seek;
 
 // ---------- boot ----------
 el.three.src = EX + 'out/walkthrough.html#view=overview&labels=1&ceil=0';
@@ -420,7 +692,7 @@ el.three.addEventListener('load', () => {
   const poll = setInterval(async () => {
     if (!w.__ready) return;
     clearInterval(poll); w.setShot(true);
-    await Promise.all([...Object.values(FR).map((x) => x.img.decode().catch(() => {})), el.bgscan.decode().catch(() => {}), document.fonts.ready]);
+    await Promise.all([...Object.values(FR).map((x) => x.img.decode().catch(() => {})), el.bgscan.decode().catch(() => {}), XA_MARK.decode().catch(() => {}), document.fonts.ready]);
     await seek(0);
     window.__reelReady = true;
     if (Q.has('play')) { const t0 = performance.now(); const loop = async () => { const t = (performance.now() - t0) / 1000 % DURATION; await seek(t); requestAnimationFrame(loop); }; loop(); }

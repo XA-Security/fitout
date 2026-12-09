@@ -2,10 +2,11 @@
 // steps seek() frame by frame in headless Chrome, and pipes JPEG frames into ffmpeg.
 //
 //   node media/reel/render.cjs                      -> media/fitout-reel-silent.mp4
+//   CUT=short node media/reel/render.cjs            -> media/fitout-reel-short-silent.mp4 (the ~95 s cut)
 //   node media/reel/render.cjs --at 2,10,45 <dir>   -> PNG stills at those seconds, for checking
 //   REPO=github.com/XA-Security/fitout node media/reel/render.cjs   puts the repo URL on the closing card
 //
-// Then add the music: python3 media/reel/music.py, and mux (see media/reel/README.md).
+// It also writes media/reel/out/schedule.json. Then: python3 media/reel/music.py, python3 media/reel/mix.py (see media/reel/README.md).
 const puppeteer = require('puppeteer');
 const http = require('http');
 const path = require('path');
@@ -16,7 +17,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const FPS = 30;
 const args = process.argv.slice(2);
 const at = args[0] === '--at' ? args[1].split(',').map(Number) : null;
-const out = at ? path.resolve(args[2] || 'reel-stills') : path.resolve(args[0] || path.join(ROOT, 'media/fitout-reel-silent.mp4'));
+const out = at ? path.resolve(args[2] || 'reel-stills') : path.resolve(args[0] || path.join(ROOT, process.env.CUT === 'short' ? 'media/fitout-reel-short-silent.mp4' : 'media/fitout-reel-silent.mp4'));
 const MAC = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CHROME = process.env.CHROME || (fs.existsSync(MAC) ? MAC : undefined);
 const GPU = ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])];
@@ -55,13 +56,20 @@ async function open(flags, url) {
 
 (async () => {
   const srv = await serve();
-  const url = `http://127.0.0.1:${srv.address().port}/media/reel/reel.html` + (process.env.REPO ? `?repo=${encodeURIComponent(process.env.REPO)}` : '');
+  const SHORT = process.env.CUT === 'short', SFX = SHORT ? '-short' : '';
+  const qs = [process.env.REPO && `repo=${encodeURIComponent(process.env.REPO)}`, SHORT && 'cut=short'].filter(Boolean).join('&');
+  const url = `http://127.0.0.1:${srv.address().port}/media/reel/reel.html` + (qs ? '?' + qs : '');
   let s;
   try { s = await open(GPU, url); if (/swiftshader/i.test(s.gl)) throw new Error('software GL'); }
   catch (e) { if (s) await s.browser.close(); console.log('GPU path unavailable (' + e.message + '), using SwiftShader'); s = await open(SW, url); }
   const { browser, page, errs, gl } = s;
   const dur = await page.evaluate(() => window.REEL_DURATION);
   console.log('renderer:', gl, '| duration', dur.toFixed(2), 's');
+  // when each narration line starts, where the music changes section, and the beats: for music.py and mix.py
+  const sched = await page.evaluate(() => ({ duration: window.REEL_DURATION, vo: window.VO_SCHEDULE, cues: window.REEL_CUES, beats: window.REEL_BEATS }));
+  fs.mkdirSync(path.join(ROOT, 'media/reel/out'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, `media/reel/out/schedule${SFX}.json`), JSON.stringify(sched, null, 1));
+  console.log('beats:', sched.beats.map((b) => `${b.id}@${b.start.toFixed(1)}+${b.d.toFixed(1)}`).join(' '));
 
   if (at) {
     fs.mkdirSync(out, { recursive: true });

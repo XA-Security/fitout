@@ -40,9 +40,9 @@ def cover(im, w, h):
 
 PANELS = [
     ("process/03-napkin-sketch.png", (0.0, 0.0, 1.0, 1.0), "fit", "Scribble on the measured plan"),
-    ("process/04-test-fit-a.png", (0.0, 0.0, 1.0, 1.0), "fit", "Back to scale, one prompt later"),
+    ("process/05-test-fit-b-cheap.png", (0.0, 0.0, 1.0, 1.0), "fit", "Back to scale, every built room kept"),
     ("process/06-markup-pen.png", (0.0, 0.0, 1.0, 1.0), "fit", "Messy pen is fine"),
-    ("process/08-test-fit-b-final.png", (0.0, 0.0, 1.0, 1.0), "fit", "Red deletes a wall, blue is a door"),
+    ("process/07-markup-red-blue.png", (0.0, 0.0, 1.0, 1.0), "fit", "Red deletes a wall, blue is a door"),
     ("stills/overview.png", (0.0, 0.07, 1.0, 1.0), "cover", "Then 3D: one HTML file"),
     ("process/12-janitor-closet-fit.png", (0.0, 0.0, 1.0, 0.93), "fit", '"Will a washer, dryer and shower fit?"'),
 ]

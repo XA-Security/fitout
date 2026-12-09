@@ -1,0 +1,28 @@
+{
+ "_note": "The reel's narration. voice.py sends each line to ElevenLabs; reel.html's VO_END and SUBS hold the timings Whisper measured on these takes. p* lines are the full cut, s* lines are recorded for the short cut (?cut=short), the rest are shared.",
+ "voice_id": "s3TPKV1kjDlVtZbl4Ksh",
+ "model_id": "eleven_v3",
+ "voice_settings": {
+  "stability": 0.5
+ },
+ "lines": {
+  "title": "Fit-out. Measured, not imagined.",
+  "p1": "These are the real prompts from a real office move. It starts with a free phone scan.",
+  "p2": "We asked Claude for a floor plan and our list of rooms. It found every wall in the scan, measured it, and fitted the rooms in. That's test-fit A.",
+  "p3": "Then we sketched what we actually wanted. Claude checked it to scale. It beat test-fit A on most counts, but the boardroom only seats sixteen at the table.",
+  "p4": "Four chairs along the wall get us to twenty. That boardroom's already built, and we wanted cheap. So Claude kept every existing room, and only added walls where it had to.",
+  "p5": "Next came a messy pen markup. Claude read every mark.",
+  "p6": "Red means delete. Blue means door. We were settled, so we asked for it in 3D.",
+  "3d": "One file that opens offline. It keeps forty-nine metres of existing wall, and builds eleven. The materials list comes with it.",
+  "p7": "Then we furnished it in plain English, one room at a time.",
+  "day2": "Day two. Could a washer-dryer and a shower fit in a closet down the hall?",
+  "p8a": "The landlord's plan is a low-res image with no dimensions. So Claude lined up walls we'd measured in the scan with the same walls on the plan. That's about eighteen pixels to the metre, and it scaled the closet from there. The doorway comes out at a standard thirty-six inches, so the scale holds.",
+  "p8b": "A compact stack and a thirty-six-inch shower fit. A full-size stack doesn't.",
+  "p9": "A custom shower along the back wall? Tight. It needs one point four four metres, and the plan shows about one point four.",
+  "p10": "So we borrowed a slice of the janitor closet next door. A full-size stack fits, behind a new door at least thirty-two inches wide. Every answer is within about ten centimetres, so tape-measure before you buy.",
+  "close": "Two days. Ten prompts. One phone scan. Fit-out is free and open source. It's a Claude Code plugin.",
+  "s2": "These are the real prompts from a real office move. It starts with a free phone scan. Claude found every wall, measured it, and fitted our rooms in.",
+  "s8a": "The landlord's plan has no dimensions. So Claude lined up walls from our scan with the same walls on the plan. That's about eighteen pixels to the metre. It scaled the closet from there, and the doorway checks out at a standard thirty-six inches.",
+  "s10": "So we borrowed a slice of the janitor closet next door. Now a full-size stack fits. Every answer is within about ten centimetres, so tape-measure before you buy."
+ }
+}

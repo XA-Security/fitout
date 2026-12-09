@@ -1,10 +1,13 @@
 """Original music bed for the fitout reel. Synthesised from scratch with numpy: no samples, no downloads.
 
-    python3 media/reel/music.py [out.wav] [duration_s]
+    python3 media/reel/music.py [out.wav] [schedule.json]
 
-96 BPM, Cmaj7 - Am7 - Fmaj7 - G6, one chord a bar. The sections follow the beats in reel.html
-(SECTIONS below); change both together.
+96 BPM, Cmaj7 - Am7 - Fmaj7 - G6, one chord a bar. The length and the section changes (kick in, hats in,
+the 3D lift, the Day 2 break, the close) come from the schedule.json that render.cjs writes, so the music
+follows reel.html whenever the beats move. Render the pictures first.
 """
+import json
+import os
 import sys
 import wave
 
@@ -15,10 +18,13 @@ BPM = 96
 BEAT = 60 / BPM
 BAR = 4 * BEAT
 OUT = sys.argv[1] if len(sys.argv) > 1 else "media/reel/out/music.wav"
-DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 100.6
-
-# reel.html beat starts (s): prompts 7.8, sketches 18.2, 3D 46.8, Day 2 card 65.8, Day 2 prompts 68.4, close 93.6
-KICK_IN, HATS_IN, LIFT_IN, BREAK_IN, DAY2_IN, CLOSE_IN = 7.8, 18.2, 46.8, 65.8, 68.4, 93.6
+SCHED = sys.argv[2] if len(sys.argv) > 2 else "media/reel/out/schedule.json"
+if not os.path.exists(SCHED):
+    sys.exit(f"{SCHED} not found: run node media/reel/render.cjs first (it writes the schedule)")
+sched = json.load(open(SCHED))
+DUR = sched["duration"]
+c = sched["cues"]
+KICK_IN, HATS_IN, LIFT_IN, BREAK_IN, DAY2_IN, CLOSE_IN = (c[k] for k in ("KICK_IN", "HATS_IN", "LIFT_IN", "BREAK_IN", "DAY2_IN", "CLOSE_IN"))
 
 N = int(DUR * SR)
 t_all = np.arange(N) / SR
