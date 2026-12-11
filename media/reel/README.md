@@ -1,8 +1,8 @@
 # The demo reel
 
 `reel.html` is the whole video: a 1920×1080 page where every frame is a pure function of time (`window.seek(t)`).
-It drives the real `walkthrough.html` from `examples/office-wing/` in an iframe, through the viewer's `setCam` API,
-and lays the process images and the real prompts from `examples/office-wing/process/prompts.md` over it.
+It drives the real `walkthrough.html` from `examples/office-floor/` in an iframe, through the viewer's `setCam` API,
+and lays the process images and the real prompts from `examples/office-floor/process/prompts.md` over it.
 No video editor, no stock footage, and no downloaded music.
 
 Requires Node 22+, `puppeteer` (an optional dependency: `npm install`), `ffmpeg`, and Python 3 with numpy.
@@ -32,25 +32,26 @@ python3 media/reel/mix.py --short     # media/fitout-reel-short.mp4
 #    short cut: re-pick them from stills if you change its timing.
 ffmpeg -i media/fitout-reel-short-silent.mp4 -filter_complex \
   "[0:v]trim=9.4:15.2,setpts=PTS-STARTPTS[a];[0:v]trim=18.2:21.4,setpts=PTS-STARTPTS[b];\
-   [0:v]trim=24.6:28.4,setpts=PTS-STARTPTS[c];[0:v]trim=33.0:40.0,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1.5[d];\
-   [a][b][c][d]concat=n=4:v=1,fps=10,scale=720:-1:flags=lanczos,split[x][y];[x]palettegen=max_colors=96:stats_mode=diff[p];[y][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+   [0:v]trim=24.6:28.4,setpts=PTS-STARTPTS[c];[0:v]trim=33.0:39.4,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=1.5[d];\
+   [a][b][c][d]concat=n=4:v=1,fps=10,scale=720:-1:flags=lanczos,split[x][y];[x]palettegen=max_colors=64:stats_mode=diff[p];[y][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
   media/fitout-reel.gif
 ```
 
 The subtitles and the timing come from the takes themselves: `VO_END` and `SUBS` in `reel.html` hold where each line
 ends and where each phrase starts, measured on the recordings. Change a line in `narration.json` and you re-voice it
 (`voice.py --force <key>`), then re-measure it, or the subtitles drift. The page warns in the console if a line
-runs past the end of its scene.
+runs past the end of its scene. The `3d` take in the published reel was edited down from a longer recording to
+the line now in `narration.json`; `voice.py --force 3d` records it fresh.
 
 Two portrait versions for social, laid out for phones (subtitles and text clear of each platform's buttons):
 
 ```sh
-# Instagram Reel, 9:16 at 1080x1920: the short cut minus the pen-markup and red-blue beats, 81 s
+# Instagram Reel, 9:16 at 1080x1920: the short cut minus the pen-markup and red-blue beats, 79 s
 REPO=github.com/XA-Security/fitout CUT=reel FORMAT=vertical node media/reel/render.cjs
 python3 media/reel/music.py media/reel/out/music-reel-vertical.wav media/reel/out/schedule-reel-vertical.json
 python3 media/reel/mix.py --sfx -reel-vertical      # media/fitout-reel-reel-vertical.mp4
 
-# LinkedIn feed, 4:5 at 1080x1350: the short cut, 95 s
+# LinkedIn feed, 4:5 at 1080x1350: the short cut, 93 s
 REPO=github.com/XA-Security/fitout CUT=short FORMAT=feed45 node media/reel/render.cjs
 python3 media/reel/music.py media/reel/out/music-short-feed45.wav media/reel/out/schedule-short-feed45.json
 python3 media/reel/mix.py --sfx -short-feed45       # media/fitout-reel-short-feed45.mp4

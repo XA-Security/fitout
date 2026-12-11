@@ -70,7 +70,7 @@ Named cameras. `pos` and `tgt` are `[x, y, z]` in plan coordinates (z is height)
 
 In the page, `setView(name)` moves the camera, `setShot(true)` hides the UI for screenshots, and `renderNow()` forces a frame. For scripted moves, `setCam(pos, tgt, fov, {exp, ceil, labels})` places a free camera with the same `[x, y, z]` convention and renders before it returns; `media/reel/reel.html` tweens it frame by frame.
 
-The worked example `examples/office-wing/src/scene.json` uses nearly every key.
+The worked example `examples/office-floor/src/scene.json` uses nearly every key.
 
 ## Sharing a slice
 

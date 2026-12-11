@@ -26,33 +26,32 @@ You don't need CAD, an architect for the first pass, or a subscription. We used 
 
 ```
 git clone https://github.com/XA-Security/fitout && cd fitout
-open examples/office-wing/out/walkthrough.html
+open examples/office-floor/out/walkthrough.html
 ```
 
-To run it from the scan up, install the plugin in Claude Code and hand it our scan, cropped to the wing:
-
+To run it from the scan up, install the plugin in Claude Code and hand it our scan:
 
 ```
 /plugin marketplace add XA-Security/fitout
 /plugin install fitout@fitout
 ```
 
-> Make me a measured floor plan from examples/office-wing/input/scan.glb. I want an office with 4 desks, an 8-seat huddle room and a small gym.
+> Make me a measured floor plan from examples/office-floor/input/scan.glb. I want an office with 4 desks, an 8-seat huddle room and a small gym.
 
 ## What we actually did
 
 We were weighing a move to a smaller office with more daylight. This is how the plan got made: ten prompts, three napkin markups, one phone scan, and the odd "continue".
 
-This is our own office, so the 3D model, the DXF and the takeoff cover **one wing** of the floor, cut out of the full scene with [`tools/redact.py`](#share-a-slice-not-your-floor). The whole floor appears only as the page we drew on in pen, and the landlord's plan only as a crop around the shared core and the closet. The prompts, each markup and the fit checks are in [`examples/office-wing/process/`](examples/office-wing/process/), word for word apart from what we marked as cut.
+This is our own office, the whole floor, as we scanned it. It's a test-fit, not the floor as it will be built, which is why we're happy to show it. We left out the building's name and address, and the landlord's plan appears only as a crop around the shared core and the closet. The prompts, each markup and the fit checks are in [`examples/office-floor/process/`](examples/office-floor/process/), word for word.
 
 ![Six steps from the worked example: napkin sketch, the test-fit drawn from it, pen markup, red-and-blue markup, 3D walkthrough, washer-and-dryer fit](media/storyboard.png)
 
 | You give it | It gives you back |
 |---|---|
-| A phone LiDAR scan and a wish list: *"Boardroom - 20 seats, [Private] Office - 1 desk … Huddle Room - 8 seats, Ops Office - 4 desks"* | A measured plan of what's there: walls, doors, glass, columns and clear room sizes. Each room on the wish list is placed and graded yes / snug / tight. |
+| A phone LiDAR scan and a wish list: *"Boardroom - 20 seats, CEO Office - 1 desk … Huddle Room - 8 seats, Ops Office - 4 desks"* | A measured plan of what's there: walls, doors, glass, columns and clear room sizes. Each room on the wish list is placed and graded yes / snug / tight. |
 | Its own plan back, printed and scribbled on: *"I was thinking more like this. Does it work?"* | A test-fit to scale, with the building work it implies, and a straight verdict: it beats the first test-fit, but the boardroom seats 16 at the table, not 20. |
 | A constraint: *"The goal is not to rebuild existing rooms. cheap cheap!"* | A revision that moves the rooms into the walls already there. |
-| Two more markups, the last a phone photo of the screen: *"red lines is delete wall. blue is door. can you render this out in 3d now?"* | A 3D model of the final layout, plus a DXF and a takeoff: in this wing, 49.3 m of existing wall kept, 11 m new, 4.3 m out. |
+| Two more markups, the last a phone photo of the screen: *"red lines is delete wall. blue is door. can you render this out in 3d now?"* | A 3D model of the final layout, plus a DXF and a takeoff for the whole floor: 15.8 m of new wall, 4.3 m out, 30 sheets of drywall. |
 | *"a small bistro table in the kitchenette … 4 desks along the windows, a tv on one of the walls … make the spare a small gym … make huddle soundproof as a build note"* | A furnished walkthrough, one HTML file that opens offline. |
 | The landlord's plan, a low-res picture with no dimensions, one room circled: *"if we have enough room to put a stacking washer and dryer and a shower stall in there"* | The plan scaled against walls measured in the scan (about 18 px to the metre; a doorway on it comes out at a standard 36"), the fixtures drawn to size, and a verdict that names the dimension that decides it. |
 | Two boxes drawn on it: *"steal a bit of space from the adjacent closet?"* | A full-size 27" stack in a slice of the janitor closet and a custom 30" shower. Plus a note that the new door must be 32" wide, or the machine won't get in. |
@@ -74,16 +73,16 @@ The same scene exports the two files the next people in the chain actually ask f
 
   Every measured quantity carries its error bar.
 
-From [the example's takeoff](examples/office-wing/out/takeoff.md):
+From [the example's takeoff](examples/office-floor/out/takeoff.md):
 
 | Item | Quantity | ± |
 |---|---:|---:|
-| Office | 30.08 m² (324 sq ft) | ±1.18 m² |
-| New walls to build | 10.96 m | ±0.70 m |
-| New walls: 4×8 drywall sheets (+10%) | 21 sheets | |
+| Boardroom | 30.98 m² (333 sq ft) | ±1.15 m² |
+| New walls to build | 15.76 m | ±1.20 m |
+| New walls: 4×8 drywall sheets (+10%) | 30 sheets | |
 | Walls to remove | 4.31 m | ±0.30 m |
-| Ceiling tiles to order (+10%) | 343 tiles | |
-| Whole wing | 84.14 m² (906 sq ft) | ±1.91 m² |
+| Ceiling tiles to order (+10%) | 912 tiles | |
+| Whole floor | 235.91 m² (2,539 sq ft) | ±4.11 m² |
 
 ## Accuracy (read this)
 
@@ -131,7 +130,7 @@ Use any LiDAR scanning app you like. fitout reads the file itself: you don't con
 
 ## Share a slice, not your floor
 
-A whole-floor plan says a lot about a business: where the entrance is, which room holds what, how people move. Our own example shows one wing. Before you post yours, or send it to anyone who doesn't need the lot, cut a slice:
+A whole-floor plan says a lot about a business: where the entrance is, which room holds what, how people move. We published ours because it's a test-fit, not the floor as built. If yours is the real thing, cut a slice before you post it or send it to anyone who doesn't need the lot:
 
 ```
 python3 tools/redact.py scene.json wing.json --box 0 0 12 7.3 --rename "OFFICE=ROOM" --title "Office wing"
@@ -155,7 +154,7 @@ python3 -m pip install -r requirements.txt
 npm run example
 ```
 
-`npm run example` rebuilds everything in `examples/office-wing/out/` from `src/scene.json`: the walkthrough, plan, DXF and takeoff, plus the fit sketch.
+`npm run example` rebuilds everything in `examples/office-floor/out/` from `src/scene.json`: the walkthrough, plan, DXF and takeoff, plus the fit sketch.
 
 `npm test` covers five things:
 - It re-exports the example scan in eleven formats (thirteen with `laspy` and `pye57` installed for LAZ and E57), reads each one back, and checks the floor, ceiling, wall angle and footprint against the original.
@@ -195,7 +194,7 @@ spec.json ──fit_sketch.py──▶ will-it-fit sketch (PNG)
 | `schema/scene.md` | the scene format |
 | `catalog/fixtures.json` | typical appliance and furniture sizes (check the spec sheet) |
 | `skills/fitout/SKILL.md` | the method Claude follows |
-| `examples/office-wing/` | the real run, one wing of it: scan, sketch, prompts, plans, 3D, fit checks |
+| `examples/office-floor/` | the real run, the whole floor: scan, sketches, prompts, plans, 3D, fit checks |
 | `tests/` | format round-trips, exports, awkward rooms, redaction, the viewer |
 | `media/reel/` | the demo reel above, rendered from the example by a script (no video editor); the narration is AI-generated |
 

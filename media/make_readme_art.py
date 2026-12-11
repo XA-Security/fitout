@@ -3,7 +3,7 @@ from the worked example. Run from the repo root:  python3 media/make_readme_art.
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-EX = "examples/office-wing/"
+EX = "examples/office-floor/"
 INK, PAPER, ACCENT = "#0E1114", "#FAFAF8", "#FF3D8B"  # logo palette: ink + tolerance-bar magenta
 
 

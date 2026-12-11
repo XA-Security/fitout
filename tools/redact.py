@@ -129,9 +129,9 @@ def seals(shell_before, shell_after, box, H):
         if any(on(a, p, q) and on(b, p, q) for p, q in own):   # part of the building's own edge
             continue
 
-        on = ((abs(a[0] - b[0]) < 1e-6 and min(abs(a[0] - box[0]), abs(a[0] - box[2])) < 1e-6) or
-              (abs(a[1] - b[1]) < 1e-6 and min(abs(a[1] - box[1]), abs(a[1] - box[3])) < 1e-6))
-        if not on:
+        cut = ((abs(a[0] - b[0]) < 1e-6 and min(abs(a[0] - box[0]), abs(a[0] - box[2])) < 1e-6) or
+               (abs(a[1] - b[1]) < 1e-6 and min(abs(a[1] - box[1]), abs(a[1] - box[3])) < 1e-6))
+        if not cut:
             continue
         if abs(a[0] - b[0]) < 1e-6:                 # vertical cut: wall on the inside of the box edge
             x = a[0]

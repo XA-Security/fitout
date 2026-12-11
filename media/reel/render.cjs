@@ -2,7 +2,7 @@
 // steps seek() frame by frame in headless Chrome, and pipes JPEG frames into ffmpeg.
 //
 //   node media/reel/render.cjs                      -> media/fitout-reel-silent.mp4
-//   CUT=short node media/reel/render.cjs            -> media/fitout-reel-short-silent.mp4 (the ~95 s cut)
+//   CUT=short node media/reel/render.cjs            -> media/fitout-reel-short-silent.mp4 (the ~93 s cut)
 //   CUT=reel FORMAT=vertical node media/reel/render.cjs  -> media/fitout-reel-reel-vertical-silent.mp4 (~80 s, 1080x1920, Instagram Reels)
 //   CUT=short FORMAT=feed45 node media/reel/render.cjs   -> media/fitout-reel-short-feed45-silent.mp4 (1080x1350, LinkedIn feed)
 //   node media/reel/render.cjs --at 2,10,45 <dir>   -> PNG stills at those seconds, for checking

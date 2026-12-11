@@ -127,4 +127,4 @@ Everything outside the box goes and the cut edge is sealed with a plain wall. It
 - The user's own words for rooms are used on the plan.
 - The plan, 3D model and fit sketches come from one geometry source.
 
-See `$FITOUT/examples/office-wing/process/` for a real run, start to finish, with the actual prompts and sketches.
+See `$FITOUT/examples/office-floor/process/` for a real run, start to finish, with the actual prompts and sketches.

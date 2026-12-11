@@ -41,7 +41,7 @@ if (r.ok) {
 
 console.log('brand images');
 writeFileSync(join(tmp, 'fake.png'), 'not really a png');
-copyFileSync(join(ROOT, 'examples/office-wing/brand/xa-mark-white.png'), join(tmp, 'mark.png'));
+copyFileSync(join(ROOT, 'examples/office-floor/brand/xa-mark-white.png'), join(tmp, 'mark.png'));
 const brand = (v) => build({ ...base, meta: { ...base.meta, brand: { mark: v } } }, 'brand');
 check(!brand('fake.png').ok, 'refuses a .png that is not a PNG');
 check(!brand('../../../../../../etc/passwd').ok, 'refuses a file that is not an image');

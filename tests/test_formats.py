@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import scanio  # noqa: E402
 
-SRC = ROOT / "examples/office-wing/input/scan.glb"
+SRC = ROOT / "examples/office-floor/input/scan.glb"
 PPM = 20
 MESH_TOL = {"floor": 0.002, "ceil": 0.002, "yaw": 0.05, "bbox": 0.02}
 # Point clouds carry no surface normals, so their wall angle comes from how sharply wall points stack

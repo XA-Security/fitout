@@ -13,7 +13,7 @@
   "p4": "Four chairs along the wall get us to twenty. That boardroom's already built, and we wanted cheap. So Claude kept every existing room, and only added walls where it had to.",
   "p5": "Next came a messy pen markup. Claude read every mark.",
   "p6": "Red means delete. Blue means door. We were settled, so we asked for it in 3D.",
-  "3d": "One file that opens offline. It keeps forty-nine metres of existing wall, and builds eleven. The materials list comes with it.",
+  "3d": "One file that opens offline. The materials list comes with it.",
   "p7": "Then we furnished it in plain English, one room at a time.",
   "day2": "A harder question. Could a washer-dryer and a shower fit in a closet down the hall?",
   "p8a": "The landlord's plan is a low-res image with no dimensions. So Claude lined up walls we'd measured in the scan with the same walls on the plan. That's about eighteen pixels to the metre, and it scaled the closet from there. The doorway comes out at a standard thirty-six inches, so the scale holds.",

@@ -1,0 +1,54 @@
+section,item,quantity,unit,plus_minus,notes
+Rooms,BOARDROOM,30.98,m2,1.15,333 sq ft; perimeter 23.07 m; paint 58.8 m2 gross; 20 seats; 12 pot lights
+Rooms,OPS,30.08,m2,1.18,324 sq ft; perimeter 23.64 m; paint 60.3 m2 gross; 8 seats; 10 pot lights
+Rooms,DISPATCH / SIGN-OUT,28.36,m2,1.07,305 sq ft; perimeter 21.45 m; paint 54.7 m2 gross; 2 seats; 6 pot lights
+Rooms,CEO,15.53,m2,0.79,167 sq ft; perimeter 15.78 m; paint 40.2 m2 gross; 3 seats; 4 pot lights
+Rooms,HUDDLE,15.19,m2,0.78,164 sq ft; perimeter 15.60 m; paint 39.8 m2 gross; 8 seats; 10 pot lights
+Rooms,GYM,11.37,m2,0.68,122 sq ft; perimeter 13.57 m; paint 34.6 m2 gross; 0 seats; 4 pot lights
+Rooms,HR,11.24,m2,0.68,121 sq ft; perimeter 13.50 m; paint 34.4 m2 gross; 3 seats; 4 pot lights
+Rooms,FINANCE,11.22,m2,0.67,121 sq ft; perimeter 13.49 m; paint 34.4 m2 gross; 3 seats; 4 pot lights
+Rooms,GROWTH,10.94,m2,0.67,118 sq ft; perimeter 13.34 m; paint 34.0 m2 gross; 3 seats; 4 pot lights
+Rooms,KITCHEN,9.98,m2,0.7,107 sq ft; perimeter 14.04 m; paint 35.8 m2 gross; 2 seats; 3 pot lights
+Rooms,SUPPLY,5.06,m2,0.45,54 sq ft; perimeter 9.00 m; paint 22.9 m2 gross; 0 seats; 2 pot lights
+Rooms,COATS / COFFEE,3.96,m2,0.44,43 sq ft; perimeter 8.80 m; paint 22.4 m2 gross; 0 seats; 3 pot lights
+Rooms,"Open area (WAITING, LOBBY, TEAM)",52.63,m2,,566 sq ft; shell minus rooms; 6 seats; 22 pot lights
+Rooms,Whole floor (shell),235.91,m2,4.11,2539 sq ft; perimeter 82.23 m
+Rooms,Flooring to order (+10% waste),259.5,m2,4.5,2793 sq ft
+Walls,New walls to build,15.76,m,1.2,12 pieces; 52 ft; 40.2 m2 one face
+Walls,New millwork and counters (run),5.07,m,0.1,1 piece; 17 ft; 5.4 m2 one face
+Walls,Walls to remove,4.31,m,0.3,3 pieces; 14 ft; 11.0 m2 one face
+Walls,Glazing and glass partitions,52.27,m,0.6,6 pieces; 171 ft; 93.7 m2 one face
+Walls,Existing walls (incl. exterior),118.99,m,3.9,39 pieces; 390 ft; 223.4 m2 one face
+Walls,"New walls: drywall, both faces",80.4,m2,,865 sq ft
+Walls,New walls: 4x8 sheets (+10%),30,sheets,,
+Walls,"New walls: studs at 16"" centres",58,studs,,plus doubles at openings and corners
+Walls,New walls: top and bottom track,31.5,m,,
+Openings,"Columns, shafts and piers",11,each,,
+Openings,"Counter openings, new",1,each,,1 x 900 mm (35 in)
+Openings,"Doors, existing",8,each,,4 x 850 mm (33 in); 4 x 900 mm (35 in)
+Openings,"Doors, new",3,each,,3 x 900 mm (35 in)
+Openings,"Millwork doors, new",1,each,,1 x 800 mm (31 in)
+Ceiling,Zone open,256,tiles,,"127 full + 129 cut; 65.5 m2 (base ceiling, less the room zones)"
+Ceiling,Zone ops,100,tiles,,62 full + 38 cut; 30.1 m2
+Ceiling,Zone supply,25,tiles,,9 full + 16 cut; 5.1 m2
+Ceiling,Zone roomB,56,tiles,,30 full + 26 cut; 15.2 m2
+Ceiling,Zone roomC,35,tiles,,25 full + 10 cut; 11.4 m2
+Ceiling,Zone roomD,35,tiles,,25 full + 10 cut; 11.2 m2
+Ceiling,Zone roomE,35,tiles,,25 full + 10 cut; 11.2 m2
+Ceiling,Zone roomF,35,tiles,,15 full + 20 cut; 10.9 m2
+Ceiling,Zone roomG,56,tiles,,30 full + 26 cut; 15.5 m2
+Ceiling,Zone boardroom,104,tiles,,77 full + 27 cut; 31.4 m2
+Ceiling,Zone dispatch,92,tiles,,56 full + 36 cut; 28.4 m2
+Ceiling,Ceiling tiles to order (+10%),912,tiles,,481 full + 348 cut over 235.9 m2; tile 610 mm
+Lighting,Pot lights,88,each,,
+Lighting,LED strip,6.13,m,,20 ft
+Furniture,Chairs,50,each,,
+Furniture,Desks,10,each,,
+Furniture,Tables,3,each,,
+Furniture,Round tables,3,each,,
+Furniture,Lounge seats,3,each,,
+Furniture,Armchairs,3,each,,
+Furniture,Bistro stools,2,each,,
+Furniture,Monitors,14,each,,
+Furniture,Wall screens,4,each,,
+Furniture,Plants,7,each,,

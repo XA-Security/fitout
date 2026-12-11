@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "build:viewer": "esbuild viewer/viewer.js --bundle --format=iife --minify --target=es2020 --outfile=viewer/dist/viewer.min.js",
-    "example": "sh examples/office-wing/build.sh",
+    "example": "sh examples/office-floor/build.sh",
     "test": "node tests/run.mjs"
   },
   "devDependencies": {

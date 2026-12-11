@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import plan_dxf, takeoff  # noqa: E402
 from plan_svg import area, inside, place_labels, text_w  # noqa: E402
 
-EXAMPLE = ROOT / "examples/office-wing/src/scene.json"
+EXAMPLE = ROOT / "examples/office-floor/src/scene.json"
 rect = lambda x0, y0, x1, y1: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 
 # 10 x 6 m floor, a 4 x 3 m office, one new 3 m wall, one 2 m wall out, a new 900 door, one column.
@@ -167,7 +167,7 @@ def main():
         shell = max(area(f["p"]) for f in scene["floors"])
         tiles = R["Ceiling tiles to order (+10%)"][5]
         check("ceiling zones cover the shell once (no double count)", f"over {shell:.1f} m2" in tiles, tiles)
-        check("office 30.08 m2, as the plan labels it (30.1)", R["OFFICE"][2] == 30.08, R["OFFICE"][2])
+        check("ops 30.08 m2, as the plan labels it (30.1)", R["OPS"][2] == 30.08, R["OPS"][2])
 
         out = tmp / "example.dxf"
         r = subprocess.run([sys.executable, str(ROOT / "tools/plan_dxf.py"), str(EXAMPLE), str(out)],

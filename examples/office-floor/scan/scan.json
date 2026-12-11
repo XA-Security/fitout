@@ -13,10 +13,10 @@
     "detected_by": "glTF is Y-up by spec",
     "ambiguous": false
   },
-  "floor_y": -1.2766,
-  "ceiling_y": 1.2567,
-  "ceiling_height_m": 2.533,
-  "yaw_deg": 0.7644,
+  "floor_y": -1.2647,
+  "ceiling_y": 1.2697,
+  "ceiling_height_m": 2.534,
+  "yaw_deg": -0.1427,
   "aligned": true,
   "slice_m": [
     0.9,
@@ -25,18 +25,18 @@
   "cut_m": 1.9,
   "bbox_m": {
     "x_min": 0.4,
-    "x_max": 12.436,
+    "x_max": 30.695,
     "y_min": 0.4,
-    "y_max": 7.834,
-    "width": 12.036,
-    "height": 7.434,
+    "y_max": 12.643,
+    "width": 30.295,
+    "height": 12.243,
     "note": "plan metres; padded by pad_m on every side inside the image"
   },
   "pad_m": 0.4,
   "image": {
-    "width_px": 1284,
-    "plan_height_px": 824,
-    "file_height_px": 894,
+    "width_px": 3110,
+    "plan_height_px": 1305,
+    "file_height_px": 1375,
     "note": "bottom 70 px is a footer strip outside the plan; rows >= plan_height_px are not plan"
   },
   "pixel_to_plan": {
@@ -61,22 +61,22 @@
     "formula": "[x_m, y_m] = Rot * [X, Z] - origin ; X,Z = horizontal scan coords in metres after normalising to Y-up",
     "Rot_2x2": [
       [
-        0.9999110052939528,
-        0.013340970430846434
+        0.9999968982526702,
+        -0.002490679633893698
       ],
       [
-        -0.013340970430846434,
-        0.9999110052939528
+        0.002490679633893698,
+        0.9999968982526702
       ]
     ],
     "origin_m": [
-      -15.418120508635866,
-      -1.9935942347545121
+      -15.809582574702036,
+      -6.100444701575674
     ],
     "note": "plan x = rotated scan X, plan y = rotated scan Z (looking down, not mirrored)"
   },
   "counts": {
-    "vertices": 57928,
-    "triangles": 99393
+    "vertices": 139553,
+    "triangles": 240642
   }
 }

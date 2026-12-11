@@ -9,7 +9,7 @@
   * eye-level cameras outside dropped, the overview re-aimed at the slice
   * the cut is sealed with a wall, unless --no-seal
   * an LED strip given as one object, as a list, or not at all
-  * the shipped example passes outside() with nothing left over
+  * a slice of the shipped whole-floor example passes outside() with nothing left over
 """
 import json, subprocess, sys, tempfile
 from pathlib import Path
@@ -117,14 +117,16 @@ with tempfile.TemporaryDirectory() as td:
                        capture_output=True, text=True)
     check(r.returncode != 0 and "X0 < X1" in r.stderr, "a back-to-front box is refused")
 
-print("redact: the shipped example")
-ex = json.loads((ROOT / "examples/office-wing/src/scene.json").read_text())
+print("redact: a slice of the shipped example")
+ex = json.loads((ROOT / "examples/office-floor/src/scene.json").read_text())
 xs = [v[0] for f in ex["floors"] for v in f["p"]]
 ys = [v[1] for f in ex["floors"] for v in f["p"]]
-box = (min(xs), min(ys), max(xs), max(ys))
-check(not redact.outside(ex, box, pad=0.35),   # its own exterior walls stand just outside the floor
-      f"office-wing has nothing beyond its own {box[2] - box[0]:.1f} x {box[3] - box[1]:.1f} m floor and walls")
-
+box = (min(xs), min(ys), min(xs) + 12, max(ys))
+out = redact.redact(ex, box, title="A slice")
+check(not redact.outside(out, box, pad=0.35),   # the seal and the exterior walls stand just outside the cut
+      f"a 12 m slice of the whole floor keeps nothing beyond it (of {max(xs) - min(xs):.1f} m)")
+check(len(out["prisms"]) < len(ex["prisms"]) and len(out.get("chairs", [])) < len(ex.get("chairs", [])),
+      "and it really is smaller: walls and chairs past the cut are gone")
 
 print()
 print("FAILED: " + "; ".join(FAIL) if FAIL else "redact: all checks passed")
