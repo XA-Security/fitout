@@ -18,7 +18,7 @@
   "x8s": "Could a washer-dryer and a shower fit in a closet we never scanned? The landlord's plan had no dimensions, so Claude scaled it from walls it had already measured. The closet door came out at a standard thirty-six inches.",
   "x8b": "A compact washer-dryer and a thirty-six-inch shower fit. A full-size stack fits if we borrow a slice of the janitor closet next door.",
   "x10": "A compact washer-dryer and a thirty-six-inch shower fit. A full-size stack didn't, so we asked about borrowing a slice of the janitor closet next door. With that it fits, behind a new door at least thirty-two inches wide.",
-  "close": "That was ten prompts and one phone scan. Fit-out is a free, open-source plugin for Claude Code.",
+  "close": "That was ten prompts and one phone scan. Fit-out is a free, open-source plugin for Claude Code from eksay Security.",
   "s2": "These are the real prompts we typed while planning our office move. We started with a free phone scan, and Claude found every wall and measured each one to within about ten centimetres."
  }
 }
