@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch the fitout demo, with sound</title>
+<meta name="description" content="The fitout demo with narration: a phone scan becomes a measured floor plan, test-fits and a furnished 3D walkthrough, from ten real prompts.">
+<link rel="canonical" href="https://xa-security.github.io/fitout/watch.html">
+<link rel="icon" type="image/png" href="mark-512.png">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="fitout: the demo, with sound">
+<meta property="og:description" content="Ten prompts. One phone scan. A free, open-source Claude Code plugin.">
+<meta property="og:url" content="https://xa-security.github.io/fitout/watch.html">
+<meta property="og:image" content="https://xa-security.github.io/fitout/social-preview.png">
+<meta property="og:video" content="https://xa-security.github.io/fitout/fitout-reel-short.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#0e1114; --ink:#f3f4f6; --mut:#9aa4b2; --card:#151a20; --line:#272e38; --pink:#ff3d8b; --blue:#93c5fd; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1000px; margin: 0 auto; padding: 40px 24px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header img { width: 150px; height: auto; display: block; }
+  header nav { display: flex; gap: 18px; font-size: 15px; }
+  h2 { font-size: 22px; margin: 40px 0 12px; letter-spacing: -.01em; scroll-margin-top: 16px; }
+  video { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; border-radius: 12px; border: 1px solid var(--line); background: #000; }
+  p { margin: 12px 0 0; color: #d6dbe2; }
+  .mut { color: var(--mut); font-size: 15px; }
+  a { color: var(--blue); }
+  a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  footer { max-width: 1000px; margin: 24px auto 0; padding: 24px 24px 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--mut); }
+  footer a { color: var(--mut); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="./"><img src="wordmark.svg" alt="fitout home" width="150" height="55"></a>
+    <nav><a href="walkthrough.html">3D walkthrough</a><a href="plan.html">Floor plan</a><a href="https://github.com/XA-Security/fitout">GitHub</a></nav>
+  </header>
+
+  <h2 id="short">The short cut</h2>
+  <video controls playsinline preload="metadata" poster="poster-short.jpg" src="fitout-reel-short.mp4"></video>
+  <p>From the phone scan to a walk through the finished floor, then the closet nobody scanned.</p>
+
+  <h2 id="full">The full walkthrough</h2>
+  <video controls playsinline preload="metadata" poster="poster-full.jpg" src="fitout-reel.mp4"></video>
+  <p>All ten prompts as we typed them, in order.</p>
+
+  <p class="mut">The voice is AI-generated. The prompts, pictures and answers are the real ones.</p>
+</main>
+<footer>
+  fitout is free and open source (MIT), a <a href="https://claude.com/claude-code">Claude Code</a> plugin from XA Security. <a href="https://github.com/XA-Security/fitout">Source and install</a>.
+</footer>
+</body>
+</html>

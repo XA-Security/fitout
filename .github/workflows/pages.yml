@@ -1,6 +1,8 @@
 name: pages
 
-# Publishes the live demo: site/index.html plus the finished office-floor example.
+# Publishes the live demo: site/*.html, the finished office-floor example, and the narrated reels from the latest
+# release, so they play in the browser (a release asset always downloads). After uploading new MP4s to the release,
+# run this workflow by hand: gh workflow run pages.yml
 on:
   push:
     branches: [main]
@@ -33,9 +35,13 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p _site
-          cp site/index.html _site/
+          cp site/*.html site/*.jpg _site/
           cp examples/office-floor/out/walkthrough.html examples/office-floor/out/plan.html examples/office-floor/out/plan.dxf examples/office-floor/out/takeoff.csv _site/
           cp media/fitout-reel.gif media/social-preview.png media/logo/wordmark.svg media/logo/mark-512.png _site/
+      - name: Add the narrated reels from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern fitout-reel.mp4 --pattern fitout-reel-short.mp4 --dir _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

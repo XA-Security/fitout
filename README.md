@@ -16,7 +16,7 @@ Scan a room with your phone. Hand the file to Claude. You get back a measured fl
 
 ![fitout: from a phone scan to a furnished 3D walkthrough](media/fitout-reel.gif)
 
-With sound: [the 95-second cut](https://github.com/XA-Security/fitout/releases/download/v0.2.0/fitout-reel-short.mp4) or [the full three-minute walkthrough](https://github.com/XA-Security/fitout/releases/download/v0.2.0/fitout-reel.mp4). The voice is AI-generated; the prompts, pictures and answers are the real ones.
+With sound, in your browser: [the short cut](https://xa-security.github.io/fitout/watch.html#short) or [the full walkthrough](https://xa-security.github.io/fitout/watch.html#full). The voice is AI-generated; the prompts, pictures and answers are the real ones.
 
 You don't need CAD, an architect for the first pass, or a subscription. We used the free Polycam app, exported the free file it offered (GLB), and dragged it into Claude Code. Any LiDAR scanning app works: fitout reads GLB, OBJ, PLY, STL, USDZ, FBX, LAS, LAZ, E57, PTS, XYZ and PCD ([choose your scanner](#choose-your-scanner)).
 
